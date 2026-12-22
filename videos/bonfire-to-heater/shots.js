@@ -1,0 +1,68 @@
+// voice: Hindi narration. caption: Hinglish, *word* is highlighted. cam: [eye, look, vertical fov].
+// label: [text, world point].  A | in a caption splits it over the shot. sec is an estimate until the voice exists.
+const night={env:.26,hemi:1,moon:2},cosy={env:.3,hemi:.85,moon:.35,key:.75,lamp:5},work={env:.5,hemi:.8,moon:.35,key:1.6,lamp:3.5};
+const roomSet='room sides bulb',lab='room sides bulb table';
+const seat={x:0,z:-.98,yaw:0,sit:.43,lean:.28,head:[.12,0]},warmHands={L:[.17,.8,.52],R:[-.17,.8,.52],palm:[0,.35,1],curl:.05};
+const coldSit={L:[-.13,.84,.3],R:[.13,.76,.32],shiver:1,curl:.5};
+const cold={L:[-.13,1.0,.27],R:[.13,.92,.29],shiver:1,curl:.5};
+export const FPS=24;
+export const shots=[
+ {id:'01',sec:3.4,voice:'सर्दी की रात है, और आपको बहुत ठंड लग रही है।',caption:'Sardi ki raat, bahut *thand*!',move:'Slow push in. Breath fogs, he shivers.',
+  show:'yard person',light:{...night,moon:3,hemi:2.1,key:1.7},person:{x:.05,z:-.4,yaw:.12,lean:.16,head:[.16,-.1],...cold,L:[-.13,1.17,.24],R:[.14,1.09,.26]},cam:[[.35,1.45,2.9],[.05,1.13,-.4],39]},
+ {id:'02',sec:2.2,voice:'आप लकड़ियाँ जलाकर अलाव बना लेते हैं।',caption:'Aap *alaav* jala lete hain',label:['ALAAV',[.2,.4,0]],labelOff:[170,-60],move:'Flames catch from the sticks, camera drops low.',
+  show:'yard hearth person stool',fire:1,light:{...night,fire:9},stoolAt:[0,0,-1],person:{...seat,...warmHands},cam:[[.5,.95,2.75],[0,.62,-.35],40]},
+ {id:'03',sec:3.7,voice:'पर सिर्फ़ सामने का हिस्सा गर्म होता है, पीठ ठंडी रहती है।',caption:'Saamne garam, *peeth thandi*',move:'Orbit to his side: orange front, blue back.',tags:[['GARAM','#ff8a34',[-.05,.72,.05]],['THANDA','#7fc4ff',[-1.3,.55,0]]],
+  show:'yard hearth person stool',fire:1,light:{...night,moon:2.2,fire:8},stoolAt:[-1,0,0],person:{...seat,...warmHands,x:-.98,z:0,yaw:Math.PI/2},cam:[[-.35,1.05,3.05],[-.42,.72,0],43]},
+ {id:'04',sec:2.2,voice:'और हवा चली, तो आग बुझ गई!',caption:'Hawa chali, *aag bujh gayi*!',move:'Gust crosses frame, flames flatten, smoke is left.',
+  show:'yard hearth person stool gust smoke_wisp',fire:.0,coals:.55,smoke:2.6,lean:.6,light:{...night,moon:2.6,hemi:1.5,key:.5,fire:.9},firePos:[0,.2,.1],stoolAt:[0,0,-1],person:{...seat,...coldSit,head:[.2,0]},cam:[[-.55,.85,2.5],[0,.52,-.35],41]},
+ {id:'05',sec:4.6,voice:'इसलिए आप आग को लोहे के ड्रम में रखते हैं। अब हवा से बचाव है,',caption:'Aag ko *lohe ke drum* mein|Ab *hawa se bachaav*',label:['LOHE KA DRUM',[.27,.55,0]],labelOff:[170,-90],move:'Drum drops over the fire. Wind slides around it.',
+  show:'yard hearth drum person stool gustRound',fire:1,drumHeat:.35,light:{...night,fire:7},firePos:[0,1.02,.05],stoolAt:[-.15,0,-1.15],person:{...seat,...warmHands,x:-.15,z:-1.13,L:[.17,.98,.5],R:[-.17,.98,.5]},cam:[[.6,1.25,2.75],[0,.68,-.3],40]},
+ {id:'06',sec:2.5,voice:'और गर्म ड्रम चारों तरफ़ गर्मी देता है।',caption:'*Chaaron taraf* garmi',move:'Top-down orbit. Heat ribbons spread in a circle.',
+  show:'yard hearth drum person stool drumHeat',fire:1,drumHeat:1.3,light:{...night,fire:8,moon:1.7},firePos:[0,1.02,0],stoolAt:[-.15,0,-1.2],person:{...seat,...warmHands,x:-.15,z:-1.18,L:[.17,.98,.5],R:[-.17,.98,.5]},cam:[[1.35,2.5,2.1],[0,.45,-.2],42]},
+ {id:'07',sec:3.7,voice:'लेकिन ड्रम को कमरे में लाए, तो धुआँ आँखों में भर गया।',caption:'Kamre mein *dhuaan* bhar gaya!',move:'Smoke hits the ceiling and rolls down over him.',
+  show:roomSet+' bed hearth drum person stool smoke_room',fire:.9,drumHeat:.7,light:{...cosy,lamp:3,fire:6},firePos:[0,1.02,.05],stoolAt:[.62,0,-.75],person:{...seat,x:.62,z:-.73,yaw:-.15,lean:.2,head:[.1,.25],L:[.05,1.17,.2],R:[-.2,.75,.35],palm:[-.4,.9,.1],curl:.25},cam:[[-.35,1.3,3.1],[.25,1.0,-.4],42]},
+ {id:'08',sec:4.0,voice:'इसलिए आप ऊपर चिमनी का पाइप लगाकर धुआँ छत से बाहर निकालते हैं।',caption:'*Chimney* se dhuaan bahar',label:['CHIMNEY',[.09,2.1,0]],move:'Follow the pipe up through the cutaway roof.',
+  show:roomSet+' roof bed hearth drum chimney person stool smoke_out',fire:.9,drumHeat:.9,light:{...cosy,moon:1.2,fire:6},firePos:[.1,.8,.9],fireShadow:false,stoolAt:[.95,0,-.6],person:{...seat,...warmHands,x:.95,z:-.6,yaw:-.95},cam:[[-.75,2.1,7.6],[.05,1.98,0],38]},
+ {id:'09',sec:4.0,voice:'पर लकड़ी जल्दी ख़त्म हो जाती है, और रात भर जागना पड़ता है।',caption:'Lakdi *khatam*|Raat bhar *jaago*',move:'Time-lapse: the wood pile shrinks to one log.',
+  show:roomSet+' bed hearth drum chimney person stool woodpile',fire:.3,flameHeight:.6,drumHeat:.25,wood:1,woodAt:[.36,0,.28],light:{...cosy,lamp:2.2,key:.45,moon:.8,fire:2.4},firePos:[.1,.8,.85],stoolAt:[.85,0,-.5],person:{...seat,x:.85,z:-.5,yaw:-.55,lean:.42,head:[.42,.1],L:[.08,.86,.33],R:[-.08,.84,.35],curl:.4},cam:[[.1,1.25,2.9],[.42,.58,-.2],42]},
+ {id:'10',sec:6.6,voice:'और सबसे बड़ा डर: बंद कमरे में चिमनी जाम हुई, तो लकड़ी या कोयले की आग से जानलेवा गैस भर जाती है।',caption:'Chimney *jaam*, kamra band|Toh *jaanleva gas*!',tone:'danger',move:'Colour drains. An invisible gas is shown as a green haze.',
+  show:roomSet+' bed hearth drum chimney person stool smoke_gas',fire:.35,flameHeight:.6,drumHeat:.4,smoke:1,light:{env:.2,hemi:.7,moon:.5,key:.35,lamp:1.6,fire:2.6},firePos:[.1,.8,.85],stoolAt:[.85,0,-.5],person:{...seat,x:.85,z:-.5,yaw:-.5,lean:.34,head:[.3,.15],L:[.2,.62,.35],R:[-.2,.62,.35]},cam:[[-.5,1.75,3.7],[.15,.95,-.4],40]},
+ {id:'11',sec:3.1,voice:'यही है कार्बन मोनोऑक्साइड। न दिखती है, न महकती है।',caption:'Na dikhti, na *mehakti*',big:['CO','CARBON MONOXIDE'],tone:'danger',move:'Hold on the still room. The fire dies.',
+  show:roomSet+' bed hearth drum chimney person stool smoke_gas',fire:.2,flameHeight:.5,drumHeat:.2,light:{env:.16,hemi:.5,moon:.5,key:.2,lamp:.9,fire:1.6},firePos:[.1,.8,.85],stoolAt:[.85,0,-.5],person:{...seat,x:.85,z:-.5,yaw:-.5,lean:.36,head:[.32,.1],L:[.2,.62,.35],R:[-.2,.62,.35]},cam:[[.3,1.0,1.9],[.62,.98,-.5],42]},
+ {id:'12',sec:2.8,voice:'इसलिए आप आग छोड़कर बिजली की तरफ़ चलते हैं।',caption:'Aag chhodo, *bijli* lagao',label:['BIJLI',[1.05,1.39,-1.62]],move:'Match cut from dying ember to socket. Plug slides in.',
+  show:lab+' board',plugOut:.055,light:{...work,key:1.9},tableAt:[0,0,-.4],cam:[[.5,1.44,-.45],[1.09,1.17,-1.64],38]},
+ {id:'13',sec:3.4,voice:'आप बिजली को एक खास पतले तार, नाइक्रोम, से गुज़ारते हैं।',caption:'Ek khaas taar, *nichrome*',label:['NICHROME TAAR',[.05,.963,0]],move:'Coil winds itself between two ceramic posts.',
+  show:lab,light:work,heater:{parts:'board coil',heat:0},back:1.5,cam:[[.36,1.24,.92],[0,.895,0],33]},
+ {id:'14',sec:4.9,voice:'ये तार करंट के रास्ते में रुकावट डालता है, और वही रुकावट गर्मी बन जाती है।',caption:'Taar *rukaavat* daalta hai|Rukaavat hi *garmi* banti hai',tags:[['CURRENT','#6fd0ff',[-.05,.19,.3]],['TAAR KE ATOMS','#ffad72',[.28,-.17,.2]]],move:'Dive inside the wire. Electrons strike atoms, atoms glow.',
+  show:'macro',bg:0x120d14,macroHeat:1.1,light:{env:.5,hemi:.7,moon:.6,key:1.5},cam:[[-.55,.2,2.35],[0,0,0],38]},
+ {id:'15',sec:2.8,voice:'तार लाल हो जाता है। यही है हीटिंग एलिमेंट।',caption:'Taar *laal* ho jaata hai!',label:['HEATING ELEMENT',[.08,.963,0]],move:'Pull back out. The glow builds up.',
+  show:lab,light:{...work,key:.8,lamp:2,coil:2.2},heater:{parts:'board coil',heat:1},back:1.5,cam:[[-.32,1.16,.86],[0,.9,0],33]},
+ {id:'16',sec:4.0,voice:'पर खुला तार छू लिया, तो हाथ जल जाएगा, और करंट भी लगेगा।',caption:'Chhua toh *haath jala*!|Aur *current* bhi lagega',tone:'danger',move:'Hand touches the wire: spark, flash, hand snaps back.',
+  show:lab+' person',light:{...work,key:1.7,hemi:1.2,lamp:3,coil:1.8},heater:{parts:'board coil',heat:1},person:{x:.1,z:-.47,yaw:0,lean:.22,head:[.42,-.05],shawl:false,R:[-.09,.99,.59],L:[.27,1.1,.22],palm:[.1,-.45,1],curl:.1},cam:[[.5,1.5,1.55],[.02,1.18,-.2],40]},
+ {id:'17',sec:3.1,voice:'इसलिए आप तार को सिरेमिक की छड़ पर लपेटते हैं,',caption:'*Ceramic* ki chhad par lapeto',label:['CERAMIC ROD',[.1,1.15,.03]],move:'Wire winds onto two white rods. The frame rises.',
+  show:lab,light:{...work,coil:.5},heater:{parts:'stand rods winding',heat:.35},back:1.4,cam:[[.42,1.28,1.0],[0,1.04,0],35]},
+ {id:'18',sec:3.4,voice:'पीछे चमकदार रिफ़्लेक्टर लगाते हैं, जो गर्मी सीधी सामने फेंकता है,',caption:'*Reflector* garmi aage phenke',label:['REFLECTOR',[.13,1.2,-.02]],move:'Slats fan open behind the rods. Rays bounce forward.',
+  show:lab+' heatRays',light:{...work,key:1,coil:1.5},heater:{parts:'stand rods winding reflector',heat:.95},back:1.3,cam:[[-.62,1.34,1.02],[0,1.05,.04],36]},
+ {id:'19',sec:3.7,voice:'और आगे लोहे की जाली लगाते हैं, ताकि हाथ अंदर न जाए।',caption:'Aage *jaali*, haath safe',label:['SAFETY JAALI',[.1,1.2,.12]],move:'Casing and guard click on. Rods glow behind it.',
+  show:lab,light:{...work,coil:1.3},heater:{parts:'rods winding reflector case knob grille cord',heat:.9},back:1.35,cam:[[.5,1.26,1.12],[0,1.05,0],36]},
+ {id:'20',sec:3.7,voice:'लेकिन गर्मी सिर्फ़ सामने तक पहुँचती है, पूरा कमरा ठंडा रहता है।',caption:'Par *poora kamra* thanda',tags:[['GARAM','#ff8a34',[.75,1.55,-1.05]],['THANDA','#7fc4ff',[-.55,1.45,-.3]]],move:'Crane up. A small orange patch in a blue room.',
+  show:lab+' bed person stool',light:{env:.22,hemi:.8,moon:1.7,key:.25,lamp:.8,coil:7},tableAt:[.75,0,-1.1],heater:{parts:'rods winding reflector case knob grille cord',heat:1,at:[.75,.775,-1.05],yaw:-.3},stoolAt:[-.35,0,-.3],person:{...seat,x:-.35,z:-.3,yaw:1.75,lean:.2,head:[.05,.1],...coldSit},cam:[[-1.35,2.25,3.5],[.1,.95,-.6],42]},
+ {id:'21',sec:2.2,voice:'इसलिए आप पीछे एक पंखा लगाते हैं।',caption:'Peeche ek *pankha* lagao',label:['PANKHA',[.12,1.18,-.16]],move:'Orbit to the back. Fan drops in and spins up.',
+  show:lab,light:{...work,key:1.9,coil:.8},heater:{parts:'stand rods winding reflector fan',heat:.8,yaw:Math.PI*.83,spin:.4},back:1.45,cam:[[.42,1.35,1.06],[0,1.05,0],36],labelAt:[-.1,1.2,.15]},
+ {id:'22',sec:5.2,voice:'पंखा ठंडी हवा को गर्म तार के ऊपर से गुज़ारता है, और गर्म हवा बाहर फेंकता है।',caption:'*Thandi hawa* andar|*Garam hawa* bahar',tags:[['THANDI HAWA','#7fc4ff',[0,1.33,-.5]],['GARAM HAWA','#ff8a34',[0,1.33,.42]]],move:'Side cutaway: blue air in, orange air out.',
+  show:lab+' coldAir warmAir',light:{...work,coil:1.5},heater:{parts:'stand rods winding reflector fan',heat:1},cam:[[1.75,1.4,.35],[0,1.05,-.02],38]},
+ {id:'23',sec:2.2,voice:'और पूरा कमरा गर्म हो जाता है।',caption:'Ab *poora kamra* garam!',move:'Heat ribbon loops the room. Window frost melts, he relaxes.',
+  show:lab+' bed person stool roomAir',warm:.85,light:{env:.36,hemi:1,moon:.1,key:1,lamp:7,coil:6},tableAt:[.75,0,-1.1],heater:{parts:'rods winding reflector case knob grille fan cord',heat:1,at:[.75,.775,-1.05],yaw:-.3},stoolAt:[-.35,0,-.1],person:{...seat,x:-.35,z:-.1,yaw:.55,lean:.02,head:[-.08,0],shawl:false,L:[.2,.63,.36],R:[-.2,.63,.36]},cam:[[-1.0,2.0,3.6],[.05,.98,-.5],42]},
+ {id:'24',sec:3.1,voice:'पर हीटर ज़्यादा गर्म हुआ, तो आग पकड़ सकता है।',caption:'Zyada garam = *aag ka khatra*',tone:'danger',move:'Cloth falls over the front. Red pulse, smoke starts.',
+  show:lab+' smoke_melt',back:1.45,light:{...work,key:.5,lamp:1.5,coil:4},overheat:true,heater:{parts:'rods winding reflector case knob grille fan cord cloth',heat:1.35,at:[.35,.775,-.05],yaw:-.25},cam:[[-.28,1.35,1.12],[.32,1.05,-.05],38]},
+ {id:'25',sec:6.3,voice:'इसलिए आप एक बाईमेटल पट्टी लगाते हैं, जो ज़्यादा गर्म होते ही मुड़कर बिजली काट देती है। यही है थर्मल कट-ऑफ़।',caption:'Zyada garam? *Patti mudi*|Aur *bijli kati*!|Yahi hai *thermal cut-off*',label:['BIMETAL PATTI',[-.02,.98,0]],tags:[['CONTACT KHULA','#8dff9d',[.21,.93,.02]]],move:'Macro: two metals heat, bend up, contact opens.',
+  show:lab+' cutoff',bend:.3,back:2.1,light:{...work,key:1.1},cam:[[.2,1.13,.86],[0,.9,0],33]},
+ {id:'26',sec:4.0,voice:'और नीचे एक स्विच, जो हीटर गिरते ही उसे बंद कर देता है।',caption:'Gira toh *turant band*!',label:['TIP-OVER SWITCH',[-.32,.25,.28]],labelOff:[60,-330],move:'Heater topples. Plunger pops out, glow dies at once.',
+  show:'room sides bulb bed',light:{...work,key:1.8,lamp:5},heater:{parts:'rods winding reflector case knob grille fan cord tip',heat:0,at:[-.3,.24,.3],roll:-1.5,tip:1,yaw:0},cam:[[-.55,.78,1.75],[-.02,.24,.15],37]},
+ {id:'27',sec:5.7,voice:'न धुआँ, न लकड़ी, न रात भर जागना। बस एक बटन, और अलाव से हीटर तक का सफ़र पूरा!',caption:'Na dhuaan, na *lakdi*|Bas *ek button*|Alaav se *heater* tak!',move:'Pan along all four stages, end on the glowing heater.',
+  show:roomSet+' lineup',light:{...cosy,env:.36,key:1.2,fire:3,coil:3},firePos:[-.7,.8,.7],fireShadow:false,heater:{parts:'rods winding reflector case knob grille fan cord',heat:1,at:[.92,.0,.12],scale:1.15,yaw:-.16},cam:[[0,1.2,5.5],[0,.95,0],45]},
+ {id:'28',sec:4.9,voice:'ऐसे ही आसान वीडियो के लिए फॉलो करें। पर अगर बिजली चली गई, तो फिर वही...',caption:'Aise hi videos ke liye *follow*|Bijli gayi? Phir wahi *thand*...',move:'Power cut. Blue dark returns and loops into shot 01.',
+  show:'room sides bed person stool',warm:0,light:{env:.22,hemi:1.2,moon:2.6,key:.7,lamp:0,coil:0},heater:{parts:'rods winding reflector case knob grille fan cord',heat:0,at:[.62,0,.1],yaw:-.35,scale:1.1},stoolAt:[-.15,0,-.85],person:{...seat,x:-.15,z:-.83,yaw:.08,lean:.2,head:[.05,.1],...coldSit},cam:[[.35,1.25,3.1],[.14,.72,-.35],45]},
+];
+{let t=0;for(const s of shots){s.start=Math.round(t*FPS)/FPS;t+=s.sec}}
+export const duration=shots.reduce((a,s)=>a+s.sec,0);
