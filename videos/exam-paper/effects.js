@@ -82,3 +82,23 @@ export function contact(w,d,opacity=.75){
  const o=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({map:blobMap,transparent:true,depthWrite:false,opacity}));
  o.rotation.x=-PI/2;o.position.y=.006;o.renderOrder=1;return o
 }
+
+// Floating dust that catches the light — the heater episode's motes, tuned for interiors.
+export function motes(n=70,{size=[3,2.4,2],at=[0,1.2,0],color=0xffe3b0,r=.006,speed=.03,seed=5}={}){
+ const g=new T.Group(),rnd=random(seed),list=[];
+ for(let i=0;i<n;i++){const q=new T.Mesh(new T.SphereGeometry(r*(.5+rnd()),6,5),new T.MeshBasicMaterial({color:new T.Color(color),transparent:true,opacity:.8,depthWrite:false}));
+  q.renderOrder=4;g.add(q);list.push([q,rnd(),rnd(),rnd(),rnd()*6.28,rnd()])}
+ g.update=t=>{for(const [q,a,b,c,ph,v] of list){const u=(a+t*speed*(.5+v))%1;
+  q.position.set(at[0]+(b-.5)*size[0]+.07*sin(t*.4+ph),at[1]+(u-.5)*size[1],at[2]+(c-.5)*size[2]);
+  q.material.opacity=.22+.42*(.5+.5*sin(t*1.1+ph))}};
+ g.update(0);return g}
+
+// Hot sparks: a small bright fountain, used where the machine meets the paper.
+export function sparks(n=24,{color=0xffb347,rise=.5,spread=.32,seed=9,r=.006,speed=.55}={}){
+ const g=new T.Group(),rnd=random(seed),list=[];
+ for(let i=0;i<n;i++){const q=new T.Mesh(new T.SphereGeometry(r*(.4+rnd()),5,4),new T.MeshBasicMaterial({color:new T.Color(color)}));
+  q.renderOrder=6;g.add(q);list.push([q,rnd(),rnd()*6.28,rnd()])}
+ g.update=(t,k=1)=>{for(const [q,a,b,v] of list){const u=(a+t*speed)%1;
+  q.position.set(spread*sin(b+u*2.4)*u,rise*u*(.6+.6*v),spread*cos(b+u*1.7)*u);
+  q.visible=k>0&&u<.88;q.scale.setScalar(Math.max(.001,(1-u)*(.5+v)))}};
+ g.update(0);return g}

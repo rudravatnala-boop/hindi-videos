@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {V,random,smoke,contact} from './effects.js';
+import {V,random,smoke,contact,motes,sparks,flow} from './effects.js';
 import {makePerson} from './person.js';
 import {std,add,wire,steel,chrome,dark,brass,black,red,cream,wood,ply,khaki,skin,hairM,sheet,miniSheet,phone,packet,clock,desk,chair,student,sign,qrPlane,lockers,cctv,lamp,books,folder,hand,canvasTex,drawChat,questionsFor} from './props.js';
 const {sin,cos,PI,min,max}=Math;
@@ -24,7 +24,7 @@ export async function makeWorld(renderer){
 
  // ---------- Bedroom, night ----------
  const bedroom=G();
- box(bedroom,surf.wood(0xb59a86),0,-.05,-.4,5,.1,5.2);box(bedroom,surf.plaster(0x7f8f92),0,1.4,-1.9,5,2.8,.2);box(bedroom,surf.plaster(0x74868a),-2.45,1.4,.3,.2,2.8,4.6);
+ box(bedroom,surf.wood(0xb59a86),0,-.05,-.4,5,.1,5.2);box(bedroom,surf.plaster(0x2f6a70),0,1.4,-1.9,5,2.8,.2);box(bedroom,surf.plaster(0x27605f),-2.45,1.4,.3,.2,2.8,4.6);
  box(bedroom,surf.wood(0x6b4a32),0,2.78,-1.78,5,.14,.1);
  // Window with moon, stars and sleeping buildings.
  const night=pane((x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0a1730');g.addColorStop(1,'#27405e');x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='#e9eef7';x.beginPath();x.arc(190,60,22,0,7);x.fill();x.fillStyle='#0a1730';x.beginPath();x.arc(200,52,19,0,7);x.fill();const r=random(3);x.fillStyle='#dfe8f5';for(let i=0;i<60;i++){x.globalAlpha=.3+r()*.7;x.fillRect(r()*w,r()*h*.6,1.6,1.6)}x.globalAlpha=1;x.fillStyle='#0b1220';for(let i=0;i<9;i++){const bw=14+r()*26,bh=40+r()*70;x.fillRect(i*30-8,h-bh,bw,bh);x.fillStyle=r()<.6?'#f3d27a':'#0b1220';for(let j=0;j<6;j++)if(r()<.35)x.fillRect(i*30-8+3+(j%2)*10,h-bh+6+Math.floor(j/2)*12,5,6);x.fillStyle='#0b1220'}});
@@ -43,6 +43,7 @@ export async function makeWorld(renderer){
  const table0=G();bedroom.add(table0);table0.position.set(.25,0,-1.5);box(table0,surf.wood(0x6b4a32),0,.5,0,.42,.04,.42);for(const [x,z] of [[-.17,-.17],[.17,-.17],[-.17,.17],[.17,.17]])box(table0,surf.wood(0x6b4a32),x,.25,z,.04,.5,.04);
  const bks=books(4,11);bks.position.set(-.08,.52,0);bks.rotation.y=.2;table0.add(bks);
  add(table0,new T.CylinderGeometry(.035,.03,.1,20),std(0xcfe0e8,.05,.1,{transparent:true,opacity:.45}),.13,.57,.1);wire(table0,[[.05,.52,-.15],[.2,.52,-.1],[.22,.52,.15],[.05,.53,.05]],.003,black);
+ const bedLamp=lamp();bedLamp.scale.setScalar(.6);bedLamp.position.set(.1,.5,-.14);table0.add(bedLamp);
  for(const s of [0,1])add(bedroom,new RoundedBoxGeometry(.09,.03,.24,2,.014),std(0x3a5a8a,.9),.05+s*.12,.015,-.55,-0,.3+s*.2);
  add(bedroom,new RoundedBoxGeometry(.3,.36,.14,2,.05),std(0x8a3a2a,.9),1.95,.18,-1.5,0,-.5);add(bedroom,new RoundedBoxGeometry(.32,.05,.16,2,.02),std(0x6a2a1a,.9),1.95,.4,-1.5,0,-.5);
  // Wall clock, a calendar with our logo and an exam timetable.
@@ -53,7 +54,7 @@ export async function makeWorld(renderer){
 
  // ---------- Teacher's room ----------
  const studyRoom=G();
- box(studyRoom,surf.wood(0xb59a78),0,-.05,0,7,.1,4);box(studyRoom,surf.plaster(0xcdbb9d),0,1.4,-1.75,7,2.8,.2);box(studyRoom,surf.plaster(0xbfa98a),-3.4,1.4,.2,.2,2.8,4);
+ box(studyRoom,surf.wood(0xb59a78),0,-.05,0,7,.1,4);box(studyRoom,surf.plaster(0xdcc79c),0,1.4,-1.75,7,2.8,.2);box(studyRoom,surf.plaster(0xcaae85),-3.4,1.4,.2,.2,2.8,4);
  box(studyRoom,surf.wood(0x6b4a32),0,2.78,-1.63,7,.14,.1);
  const day=pane((x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#fff6d8');g.addColorStop(1,'#ffd9a0');x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='#e9b86a';for(let i=0;i<5;i++){x.beginPath();x.arc(40+i*55,h-30-(i%2)*20,26,0,7);x.fill()}x.fillStyle='#fff3d0';x.fillRect(0,0,w,60)});
  day.scale.set(1.0,1.1,1);day.position.set(-2.2,1.55,-1.64);studyRoom.add(day);
@@ -86,11 +87,11 @@ export async function makeWorld(renderer){
 
  // ---------- Printing press ----------
  const press=G();
- box(press,surf.cobble(0x6e6e68),0,-.05,-.5,6,.1,6);box(press,surf.clay(0x8f8b80),0,1.5,-2.6,6,3,.2);box(press,surf.clay(0x86827a),-3,1.5,-.3,.2,3,5);box(press,surf.clay(0x86827a),3,1.5,-.3,.2,3,5);box(press,std(0x3a3a3a,.9),0,2.98,-.3,6,.1,5);
+ box(press,surf.cobble(0x6e6e68),0,-.05,-.5,6,.1,6);box(press,surf.clay(0x9c9078),0,1.5,-2.6,6,3,.2);box(press,surf.clay(0x948872),-3,1.5,-.3,.2,3,5);box(press,surf.clay(0x948872),3,1.5,-.3,.2,3,5);box(press,std(0x3a3a3a,.9),0,2.98,-.3,6,.1,5);
  const machine=G();press.add(machine);machine.position.set(0,0,-1.35);add(machine,new RoundedBoxGeometry(2.6,1.0,.9,3,.04),std(0x3d5a4c,.5,.5),0,.55,0);add(machine,new RoundedBoxGeometry(2.4,.3,.7,3,.03),std(0x2f463a,.5,.5),0,1.15,0);
  const rollers=[];for(const z of [-.2,.2]){const r=add(machine,new T.CylinderGeometry(.1,.1,2.3,24),z<0?steel:black,0,1.36,z,0,0,PI/2);rollers.push(r)}
  for(const x of [-1.15,1.15])add(machine,new T.BoxGeometry(.08,.34,.5),std(0x2f463a,.5,.5),x,1.3,0);
- const panel=add(machine,new T.BoxGeometry(.5,.3,.04),std(0x1f2a2a,.6),.9,.75,.46,-.2);for(let i=0;i<4;i++)add(machine,new T.SphereGeometry(.014,10,8),new T.MeshBasicMaterial({color:new T.Color(i<3?.2:3,i<3?3:.3,.2)}),.72+i*.12,.8,.49);
+ const panel=add(machine,new T.BoxGeometry(.5,.3,.04),std(0x1f2a2a,.6),.9,.75,.46,-.2);for(let i=0;i<4;i++)add(machine,new T.SphereGeometry(.014,10,8),new T.MeshBasicMaterial({color:new T.Color(i<3?.14:2.2,i<3?1.5:.22,.12)}),.72+i*.12,.8,.49);
  for(let i=0;i<7;i++)add(machine,new T.PlaneGeometry(.21,.297),std(0xe9e2d0,.95),-.5,1.32+i*.0012,0,0,0,0).rotation.x=-PI/2;
  // Conveyor with freshly printed sheets.
  const belt=G();press.add(belt);add(belt,new T.BoxGeometry(.6,.03,2.4),black,-.75,.78,.6);for(const z of [-.5,1.7])add(belt,new T.CylinderGeometry(.06,.06,.6,16),steel,-.75,.78,z,0,0,PI/2);for(const x of [-1.0,-.5])for(const z of [-.4,.3,1.0,1.6])add(belt,new T.BoxGeometry(.03,.74,.03),steel,x,.37,z);
@@ -102,15 +103,15 @@ export async function makeWorld(renderer){
  for(let i=0;i<10;i++)add(pack,new T.PlaneGeometry(.21,.297),std(0xe9e2d0,.95),-.2,.776+i*.0015,.05,0,0,0).rotation.x=-PI/2;
  const tape=add(pack,new T.TorusGeometry(.042,.014,10,26),std(0xd8c89c,.35,.1,{transparent:true,opacity:.85}),.12,.8,-.22);tape.rotation.x=PI/2;add(pack,new T.CylinderGeometry(.02,.02,.05,14),std(0xb08a5c,.8),.12,.8,-.22);
  const packPacket=packet();packPacket.position.set(.2,.8,.1);packPacket.rotation.y=-.4;pack.add(packPacket);packPacket.visible=false;
- const doorSign=sign('AUTHORIZED|PERSONNEL ONLY',{w:.7,h:.36,bg:'#b5281c',size:70});doorSign.position.set(-1.9,2.0,-2.49);press.add(doorSign);
+ const doorSign=sign('AUTHORIZED|PERSONNEL ONLY',{w:.7,h:.36,bg:'#b5281c',size:70});doorSign.position.set(-1.9,1.8,-2.49);press.add(doorSign);
  for(const x of [-2.35,-1.45])box(press,surf.wood(0x4a3a2a),x,1.05,-2.55,.08,2.1,.1);box(press,surf.wood(0x4a3a2a),-1.9,2.12,-2.55,1.0,.08,.1);
  const lockerRow=lockers(5);lockerRow.position.set(-2.85,0,-.3);lockerRow.rotation.y=PI/2;press.add(lockerRow);const ph=sign('PHONES|HERE',{w:.4,h:.2,bg:'#f3ead3',fg:'#1c2233',size:70});ph.position.set(-2.82,1.4,-.3);ph.rotation.y=PI/2;press.add(ph);
- const noPhone=sign('NO PHONE BEYOND THIS POINT',{w:.9,h:.14,bg:'#b5281c',size:56});noPhone.position.set(-2.6,1.95,-1.3);noPhone.rotation.y=PI/2;press.add(noPhone);
+ const noPhone=sign('NO PHONE BEYOND THIS POINT',{w:.9,h:.14,bg:'#b5281c',size:56});noPhone.position.set(-2.6,1.78,-1.3);noPhone.rotation.y=PI/2;press.add(noPhone);
  for(const [x,z,ry] of [[-2.85,-2.3,PI/2*.75],[2.85,-2.3,-PI/2*.75]]){const c=cctv();c.position.set(x,2.7,z);c.rotation.y=ry;press.add(c)}
  for(const x of [-1.6,0,1.6]){add(press,new T.CylinderGeometry(.02,.02,.5,10),black,x,2.7,-.3);add(press,new T.ConeGeometry(.2,.16,24,1,true),std(0x2f463a,.5,.3,{side:T.DoubleSide}),x,2.42,-.3);add(press,new T.SphereGeometry(.04,12,10),new T.MeshBasicMaterial({color:new T.Color(3,2.3,1.3)}),x,2.4,-.3)}
 
  // ---------- Van interior at night ----------
- const van=G();box(van,std(0x1c1c20,.9),0,-.03,0,1.8,.06,1.6);box(van,std(0x2a2a30,.9),0,.6,-.8,1.8,1.2,.06);box(van,std(0x26262c,.9),-.9,.6,0,.06,1.2,1.6);box(van,std(0x26262c,.9),.9,.6,0,.06,1.2,1.6);
+ const van=G();box(van,std(0x2b2d33,.9),0,-.03,0,1.8,.06,1.6);box(van,std(0x34363e,.9),0,.6,-.8,1.8,1.2,.06);box(van,std(0x303239,.9),-.9,.6,0,.06,1.2,1.6);box(van,std(0x303239,.9),.9,.6,0,.06,1.2,1.6);
  const trunk=G();van.add(trunk);trunk.position.set(0,.0,-.1);add(trunk,new RoundedBoxGeometry(.62,.3,.42,2,.02),std(0x7b838a,.4,.8),0,.15,0);const lid=new T.Group();trunk.add(lid);lid.position.set(0,.3,-.21);add(lid,new RoundedBoxGeometry(.62,.03,.42,2,.01),std(0x7b838a,.4,.8),0,.015,.21);lid.rotation.x=-1.1;
  const vanPackets=[];for(const [x,z,r] of [[-.16,.02,.1],[.17,.03,-.2],[.02,-.12,.5]]){const p=packet({w:.26,d:.2,h:.035});p.position.set(x,.33,z);p.rotation.y=r;trunk.add(p);vanPackets.push(p)}
  const darkHand=hand(0x34343c);darkHand.position.set(.75,.62,-.1);darkHand.rotation.set(-1.2,-PI/2,0);van.add(darkHand);
@@ -133,9 +134,9 @@ export async function makeWorld(renderer){
 
  // ---------- Exam hall ----------
  const hall=G();
- box(hall,surf.wood(0xc2a984),0,-.05,-1.2,5.4,.1,7);box(hall,surf.plaster(0xd9cfae),0,1.5,-4.7,5.4,3,.2);box(hall,surf.plaster(0xcfc3a0),-2.7,1.5,-1.2,.2,3,7);box(hall,surf.plaster(0xcfc3a0),2.7,1.5,-1.2,.2,3,7);box(hall,std(0xe8e2d2,.9),0,2.98,-1.2,5.4,.1,7);
+ box(hall,surf.wood(0xc2a984),0,-.05,-1.2,5.4,.1,7);box(hall,surf.plaster(0xe2d6ae),0,1.5,-4.7,5.4,3,.2);box(hall,surf.plaster(0xd8cba4),-2.7,1.5,-1.2,.2,3,7);box(hall,surf.plaster(0xd8cba4),2.7,1.5,-1.2,.2,3,7);box(hall,std(0xe8e2d2,.9),0,2.98,-1.2,5.4,.1,7);
  // Back wall with the door the packets came through, so close shots have a background.
- box(hall,surf.plaster(0xd9cfae),0,1.5,2.28,5.4,3,.2);box(hall,surf.wood(0x8a6a4a),1.5,1.05,2.16,1.0,2.1,.06);box(hall,std(0xe8e2d2,.9),1.5,1.05,2.12,.86,1.96,.02);add(hall,new T.SphereGeometry(.03,12,8),brass,1.86,1.05,2.1);
+ box(hall,surf.plaster(0xe2d6ae),0,1.5,2.28,5.4,3,.2);box(hall,surf.wood(0x8a6a4a),1.5,1.05,2.16,1.0,2.1,.06);box(hall,std(0xe8e2d2,.9),1.5,1.05,2.12,.86,1.96,.02);add(hall,new T.SphereGeometry(.03,12,8),brass,1.86,1.05,2.1);
  for(const x of [-1.6,-.3]){const w=pane((x,a,b)=>{const g=x.createLinearGradient(0,0,0,b);g.addColorStop(0,'#efe4c4');g.addColorStop(1,'#dcc08a');x.fillStyle=g;x.fillRect(0,0,a,b)});w.scale.set(.9,1.1,1);w.position.set(x,1.7,2.16);w.rotation.y=PI;hall.add(w);box(hall,surf.wood(0x5a3f2b),x,1.7,2.14,1.0,.06,.06);box(hall,surf.wood(0x5a3f2b),x,1.7,2.14,.06,1.2,.06)}box(hall,surf.wood(0x6b4a32),0,.5,-4.68,5.4,.9,.03);
  {const c=document.createElement('canvas');c.width=1024;c.height=460;const x=c.getContext('2d');x.fillStyle='#22392f';x.fillRect(0,0,1024,460);const r=random(21);x.globalAlpha=.08;for(let i=0;i<500;i++){x.fillStyle='#fff';x.fillRect(r()*1024,r()*460,20+r()*80,2)}x.globalAlpha=1;x.fillStyle='#e9e9d8';x.font='bold 54px Poppins';x.fillText('CLASS X  ·  MATHEMATICS',60,90);x.font='34px Poppins';x.fillText('10:30 am  —  1:30 pm',60,160);x.fillText('Write your question paper code on the answer book.',60,230);x.font='30px Poppins';x.fillText('Mobile phones are not allowed in the hall.',60,300);x.font='bold 70px Poppins';x.fillText('a² + b² = c²',640,400);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;add(hall,new T.PlaneGeometry(2.6,1.17),std(0xffffff,.85,0,{map:t}),0,1.5,-4.58)}
  box(hall,surf.wood(0x8a6a4a),0,.9,-4.6,2.7,.05,.12);
@@ -171,6 +172,20 @@ export async function makeWorld(renderer){
  const lampLight=new T.PointLight(0xffc27a,0,4,1.5);scene.add(lampLight);const roomLight=new T.PointLight(0xffd7a0,0,8,1.4);scene.add(roomLight);const tubeLight=new T.DirectionalLight(0xfff6e0,0);tubeLight.position.set(-2,2.9,-1.2);tubeLight.target.position.set(0,0,-2.2);scene.add(tubeLight,tubeLight.target);
  const sunPatch=new T.SpotLight(0xffe7c0,0,9,.7,.6,1.2);sunPatch.position.set(-2.6,2.5,-1.6);scene.add(sunPatch,sunPatch.target);sunPatch.target.position.set(.6,0,-2.2);
 
+ // ---------- Atmosphere: dust, sparks and light shafts ----------
+ const atmos=[],addAtmos=(parent,g)=>{parent.add(g);atmos.push(g);return g};
+ const shafts=(list,f,o)=>flow(list.map((v,i)=>f(v,i)),{color:o?.color??0xffdca8,radius:o?.radius??.02,opacity:o?.opacity??.42});
+ addAtmos(bedroom,motes(46,{size:[3.6,1.8,2.6],at:[0,1.15,-1.0],color:0xffd9a0,r:.0038,speed:.02,seed:7}));
+ addAtmos(studyRoom,motes(85,{size:[5,2.3,2.2],at:[0,1.2,-.3],color:0xffe6b8,r:.0042,speed:.022,seed:4}));
+ addAtmos(studyRoom,shafts([-.4,-.15,.1],(x)=>[[-2.2+x*.5,2.1,-1.62],[-1.7+x*.6,1.75,-1.05],[-1.1+x*.7,1.35,-.45],[-.5+x*.8,.92,.05]]));
+ addAtmos(press,motes(90,{size:[5,2.6,4],at:[0,1.4,-.5],color:0xffe2b0,r:.0045,speed:.028,seed:6}));
+ addAtmos(press,shafts([-1.6,0,1.6],(x,i)=>[[x,2.4,-.3],[x+.18*(i-1),1.7,-.24],[x+.36*(i-1),.9,-.18]],{color:0xfff0d0,opacity:.3}));
+ addAtmos(machine,sparks(26,{rise:.6,spread:.3,seed:13})).position.set(1.2,1.35,0);
+ addAtmos(hall,motes(110,{size:[4.6,2.4,5],at:[0,1.5,-1.4],color:0xffe9c4,r:.0045,speed:.02,seed:8}));
+ addAtmos(hall,shafts([-3.4,-2.1,-.8],(z)=>[[-2.6,2.25,z+.1],[-1.8,1.85,z+.45],[-1.0,1.4,z+.75],[-.2,.95,z+1.0]]));
+ addAtmos(bank,motes(55,{size:[3,2,2.4],at:[0,1.3,-.3],color:0xcfe0ff,r:.004,speed:.02,seed:11}));
+ addAtmos(van,motes(34,{size:[1.5,1.1,1.3],at:[0,.65,-.1],color:0xffe6b8,r:.003,speed:.05,seed:15}));
+
  const all={bedroom,bed,table0,clockBed,studyRoom,deskUnit,pick,rowDesks,chair0,press,machine,belt,outTable,pack,lockerRow,van,trunk,bank,racks,almirah,counter,hall,seats,fan,heroSheet,pen,redpen,heroPhone,dust,packPacket,hallPacket,setA,setB,setSeal,counterPacket,...Object.fromEntries(Object.entries(P).map(([k,v])=>['p_'+k,v]))};
  const shiny=new Set(),AMBIENT=1.8;scene.traverse(o=>{const m=o.material;if(m?.isMeshStandardMaterial&&(m.metalness>.3||m.roughness<.4)&&!m.userData.s){m.envMap=env;shiny.add(m)}});
  const lights=[moonLight,key,lampLight,roomLight,glowLight,tubeLight,sunPatch,torch,flashCube];
@@ -186,7 +201,7 @@ export async function makeWorld(renderer){
   const l={env:.2,hemi:.55,moon:0,key:0,lamp:0,glow:0,room:0,tube:0,sun:0,...s.light};for(const m of shiny)m.envMapIntensity=l.env;hemi.intensity=l.hemi+l.env*AMBIENT;
   moonLight.intensity=l.moon;key.intensity=l.key;key.position.set(...(s.keyAt??[-2.4,3.2,3]));key.color.set(s.keyColor??0xffe2bd);lampLight.intensity=l.lamp;roomLight.intensity=l.room;tubeLight.intensity=l.tube;sunPatch.intensity=l.sun;torch.intensity=l.torch??0;flashCube.intensity=(s.flashLight??0)*.3;
   lampLight.position.set(...(s.lampAt??[-.36,1.05,-.2]));roomLight.position.set(...(s.roomAt??[0,2.4,-.3]));flashCube.position.set(...(s.flashAt??[0,1.4,.4]));
-  deskLamp.userData.bulb.material.color.setRGB(3,2.2,1.2).multiplyScalar(l.lamp>0?1:.15);deskUnit.position.set(...(s.deskAt??[0,0,0]));deskUnit.rotation.y=s.deskYaw??0;
+  deskLamp.userData.bulb.material.color.setRGB(3,2.2,1.2).multiplyScalar(l.lamp>0?1:.15);bedLamp.userData.bulb.material.color.setRGB(3,2.2,1.2).multiplyScalar(l.lamp>0?1:.15);deskUnit.position.set(...(s.deskAt??[0,0,0]));deskUnit.rotation.y=s.deskYaw??0;
   // Paper, pen and marks.
   const sh=s.sheet??{};heroSheet.position.set(...(s.sheetAt??[-.08,.777,.04]));heroSheet.rotation.set(s.sheetRot?.[0]??-PI/2,s.sheetRot?.[1]??0,s.sheetRot?.[2]??0);heroSheet.scale.setScalar(s.sheetScale??1);
   if(sh.dirty!==false){heroSheet.userData.draw({set:sh.set??'A',questions:sh.questions,write:sh.write??1,marks:sh.marks,stamp:sh.stamp})}
@@ -213,6 +228,8 @@ export async function makeWorld(renderer){
   fan.visible=on.has('fan');if(fan.visible){fanSheets.forEach((f,i)=>{const a=(i-1)*(.35+(s.fanK??0)*.35);f.position.set(sin(a)*.42*(s.fanK??0),0,(i-1)*.02);f.rotation.set(0,0,a*.9);f.rotation.y=(i-1)*.25*(s.fanK??0)})}
   // People poses.
   for(const [k,p] of Object.entries(s.people??{})){P[k].pose(p,time)}
+  // Dust, sparks and shafts only animate while their set is on screen.
+  for(const g of atmos){let v=true;for(let q=g;q;q=q.parent)if(!q.visible){v=false;break}if(v)g.update(time)}
   // Dust when something lands.
   {const h=s.hit,k=h?.k??0;dust.visible=k>0&&k<1;if(dust.visible){const R=h.r??.5,e=1-(1-k)**2.6;dust.position.set(...h.at);grit.forEach(([q,a,v,b])=>{const r=R*(.2+e*v*1.15);q.position.set(r*cos(a),.008+.05*e*b,r*sin(a));q.scale.setScalar(R*(.03+.05*e)*(.5+v));q.material.opacity=.34*(1-k)**1.5*(h.dust??1)})}}
   for(const q of lights)q.visible=q.intensity>.001;

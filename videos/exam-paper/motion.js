@@ -35,7 +35,7 @@ const M={
  '17'(s,t,u){from(s,[[2.5,2.0,3.0],[.15,1.0,-.7],50],ease(u,0,1));s.press.roll=t*7;s.press.sheets=t*.22},
  '18'(s,t,u){const k=ease(t,1.0,1.5);from(s,[[-.7,1.68,1.35],[1.0,1.1,-.4],42],ease(u,0,1));s.cam[0][1]+=.01*sin(t*9);if(t>1.0)s.phone=undefined;else{const f=ease(t,.75,1.0);if(f>0)s.phone={...s.phone,at:mix([.9,1.23,-.5],[-.6,1.5,-.2],f)}}s.people.worker.R=mix([-.05,1.25,.25],[-.06,1.06,.3],k);s.tags[0][3]=(ease(t,1.05,1.25));s.press.roll=t*7;s.press.sheets=t*.3},
  '19'(s,t,u){from(s,[[-1.9,1.5,-.5],[-1.9,1.75,-2.5],44],ease(u,.25,.9));s.press.roll=t*7;s.press.sheets=t*.3},
- '20'(s,t,u){from(s,[[2.6,1.5,1.9],[1.72,.84,.98],40],ease(u,0,1));s.packetLift=.08*(1-ease(t,0,.5));hit(s,t-.5,[1.8,.8,1.0],.18,{dust:.5,sec:.6});s.sealOn=ease(t,1.3,1.9);jolt(s,t-1.6,.006);s.people.worker.R=mix([-.12,.94,.42],[-.12,.85,.4],ease(t,1.3,1.6));s.press.roll=t*7;s.press.sheets=t*.3},
+ '20'(s,t,u){from(s,[[2.6,1.5,1.9],[1.72,.84,.98],40],ease(u,0,1));s.packetLift=.08*(1-ease(t,0,.5));hit(s,t-.5,[1.8,.8,1.0],.18,{dust:.5,sec:.6});s.sealOn=ease(t,1.3,1.9);s.tags[0][3]=ease(t,1.3,1.9);jolt(s,t-1.6,.006);s.people.worker.R=mix([-.12,.94,.42],[-.12,.85,.4],ease(t,1.3,1.6));s.press.roll=t*7;s.press.sheets=t*.3},
  '21'(s,t,u){from(s,[[-.5,1.1,.8],[0,.3,-.1],40],ease(u,0,1));s.cam[0][0]+=.006*sin(t*11);s.cam[0][1]+=.004*sin(t*13);s.torchAt=[-.2+.4*sin(t*1.8),.3,-.1];s.hand=ease(t,.6,1.5)*.7},
  '22'(s,t,u){const f=t-1.1;from(s,[[-.28,1.9,-.72],[-.72,.93,.1],48],ease(u,0,1));s.flash=max(0,1-abs(f)*6)*.8;s.flashLight=10*max(0,1-abs(f)*8);s.flashAt=[-.75,.95,-.02];s.tags[0][3]=(ease(t,1.2,1.4));s.people.principal.R=[.0+.02*sin(t*2),.98,.5];s.people.principal.L=[.24,1.0,.5]},
  '23'(s,t,u){from(s,[[-1.3,1.3,.6],[-.3,.9,-1.0],40],ease(u,0,1));s.almirah=ease(t,1.1,1.9);hit(s,t-1.9,[1.3,.9,-.75],.3,{dust:.2,sec:.5});jolt(s,t-1.9,.006)},
@@ -49,4 +49,9 @@ const M={
  '31'(s,t,u){from(s,[[.95,1.4,-2.9],[.33,1.1,-1.12],36],ease(u,0,1));s.noteK=ease(t,.8,1.0);s.people.friend.head=mix([.5,.35],[.12,.05],ease(t,1.6,2.2))},
  '32'(s,t,u){s.phone.glow=1.3+.3*max(0,sin(t*9))},
 };
-export function animate(shot,t){const s=structuredClone(shot),u=clamp(t/shot.sec);M[s.id](s,t,u);return s}
+export function animate(shot,t){const s=structuredClone(shot),u=clamp(t/shot.sec);M[s.id](s,t,u);
+ // Headline cards, tags and leader-line labels pop in on their own unless the shot drives them.
+ if(s.big&&s.bigK===undefined)s.bigK=ease(t,.12,.42)*(1-ease(t,shot.sec-.3,shot.sec-.06));
+ if(s.label&&s.labelK===undefined)s.labelK=ease(t,.3,.6)*(1-ease(t,shot.sec-.25,shot.sec-.05));
+ for(const g of s.tags??[])if(g[3]===1)g[3]=ease(t,.2,.5);
+ return s}

@@ -1,7 +1,8 @@
 // voice: Hindi narration (the user's script). caption: what appears on screen, *word* is highlighted, | splits it over the shot.
 // cam: [eye, look, vertical fov] and is the END of the move; motion.js blends from a start. at: storyboard moments in seconds.
 const PI=Math.PI;
-const night={env:.3,hemi:.8,moon:2.2,key:0,lamp:0},study={env:.3,hemi:.7,moon:0,key:1.1,lamp:.6},press={env:.5,hemi:1.3,key:1.2,room:4},vanL={env:.04,hemi:.12,key:0,torch:7},bank={env:.2,hemi:.5,key:.3,room:1.8},hallL={env:.45,hemi:1.05,key:1.6,tube:1.6,sun:3.4},dark={env:.04,hemi:.15,key:0};
+// Heater-grade lighting: every set keeps its mood but sits in the same bright, contrasty range as bonfire-to-heater.
+const night={env:.42,hemi:1.85,moon:3.0,key:.85,lamp:3.8},study={env:.6,hemi:1.45,moon:0,key:1.55,lamp:.85},press={env:.85,hemi:2.0,key:1.8,room:4.5},vanL={env:.34,hemi:.8,key:.3,moon:1.6,torch:7.5},bank={env:.6,hemi:1.4,key:1.2,room:4.0},hallL={env:.7,hemi:1.6,key:1.75,tube:2.2,sun:2.6},dark={env:.18,hemi:.55,key:.2};
 const inBed={x:-.7,z:-1.22,yaw:0,sit:.52,lean:.3,head:[.42,0],shawl:false,L:[.11,.98,.3],R:[-.11,.98,.3],palm:[0,-.2,1],curl:.35};
 const writePose={x:0,z:-.47,yaw:0,sit:.45,lean:.45,head:[.5,0],shawl:false,curl:.62,palm:[0,-.8,.6],L:[.22,.79,.5],R:[-.12,.8,.62]};
 // The moderator keeps the older, more upright seat so his red pen lines up with the hand formulas in motion.js (14-16).
@@ -71,11 +72,43 @@ export const shots=[
  {id:'29',sec:2.2,at:[.5,1.8],voice:'Side-by-side बैठे बच्चों को अलग-अलग set मिलते हैं।',caption:'Paas wale ka *set alag*!',move:'Close on his face: eyes on the neighbour\'s page, back to his own. The questions do not match.',
   show:'hall p_student p_friend',people:{student:{...hallSit},friend:{...friendSit}},sets:1,light:{...hallL,keyAt:[-.5,2.85,-.35]},keyAt:[-.5,2.85,-.35],cam:[[-.02,1.26,-2.6],[-.33,1.1,-1.12],36]},
  {id:'30',sec:2.4,at:[.6,2.0],voice:'जिसने secret बचाया था, वही अब copying भी रोकता है!',caption:'Jo secret *bachaya*,|wahi *copying* bhi roke!',move:'Three sets, A, B and C, fan out like cards against a dark background. Small orbit.',
-  show:'fan',fanK:0,light:{env:.2,hemi:.5,key:1.5},cam:[[.3,1.2,.85],[0,1.1,0],36]},
+  show:'fan',fanK:0,light:{env:.45,hemi:1.1,key:2.2},cam:[[.3,1.2,.85],[0,1.1,0],36]},
  {id:'31',sec:2.8,at:[.6,2.4],voice:'और वो दोस्त? "ये तो sir ने पढ़ाया ही नहीं था!"',caption:'Aur *wo* dost?',note:'"ये तो sir ने पढ़ाया ही नहीं था!"',noteK:0,move:'The friend who "saw" the paper stares at SET B, then at us, puzzled. Speech bubble. Hold.',
   show:'hall p_friend seats',people:{friend:{...friendSit,head:[.5,.35],R:[-.08,.8,.42],L:[.18,.79,.4]}},sets:1,light:{...hallL,keyAt:[-.5,2.85,-.35]},keyAt:[-.5,2.85,-.35],cam:[[.6,1.26,-2.5],[.33,1.1,-1.12],36]},
  {id:'32',sec:1.4,at:[.3,1.1],voice:'',caption:'',move:'Cut back to the night and the glowing phone: the same first frame, so the reel loops.',
   show:'bedroom p_student',people:{student:inBed},phone:{at:[-.7,1.04,-.86],rot:[-1,0,0],n:6,glow:.6},light:night,cam:[[-1.6,1.45,.95],[-.72,1.25,-1.15],46]},
 ];
+
+// ---------- On-screen graphics in the heater style: contrast tags, headline cards, leader-line labels ----------
+const GFX={
+ '01':{lampAt:[.46,.8,-1.6],tags:[['NEW MESSAGE','#ffb13b',[-.7,1.06,-.86],1]]},
+ '03':{lampAt:[.46,.8,-1.6]},
+ '05':{tags:[['10 QUESTIONS','#d6f25a',[.3,1.0,.1],1]]},
+ '08':{tags:[['02:40 AM','#8fc7ff',[.03,1.09,.2],1]]},
+ '09':{tone:'danger'},
+ '10':{tags:[['3 TEACHERS · 3 PAPERS','#7fc4ff',[0,1.45,-1.2],1]]},
+ '11':{tags:[['SIRF EK','#d6f25a',[.3,.98,.05],1]]},
+ '12':{tags:[['DO BAAR','#ff5b3d',[.32,.82,.1],1]]},
+ '14':{tags:[['MODERATOR','#7fc4ff',[-.05,1.24,.2],1]]},
+ '15':{label:['RED PEN',[-.145,.78,.03]]},
+ '16':{tags:[['REPLACED','#8dff9d',[-.03,.79,.16],1]]},
+ '17':{big:['PRESS','Secure jagah','#d6f25a',128]},
+ '18':{tone:'danger'},
+ '19':{tags:[['CCTV','#8fc4ff',[-2.85,2.7,-2.3],1]]},
+ '20':{tags:[['SEALED','#8dff9d',[1.8,.8,1.0],0]],label:['QR SEAL',[1.72,.84,.98]]},
+ '21':{label:['STEEL TRUNK',[0,.3,-.1]]},
+ '22':{label:['REGISTER',[-.3,.79,-.1]]},
+ '23':{label:['STRONG ROOM',[.6,.9,-1.0]],tags:[['LOCKED','#ff5b3d',[1.3,.9,-1.0],1]]},
+ '24':{tone:'danger',light:{...bank,key:.55,room:2.2}},
+ '25':{big:['CENTRE',null,'#d6f25a',150]},
+ '26':{tags:[['SEAL TOOTI','#ffd23b',[-.33,.79,-1.45],1]]},
+ '27':{tags:[['COPYING?','#ffb13b',[.12,1.0,-1.2],1]]},
+ '28':{big:['SET A ≠ SET B','Order alag, questions same','#7fc4ff',92]},
+ '30':{big:['A · B · C','Secret = kai sets','#ffb13b',132]},
+ '32':{lampAt:[.46,.8,-1.6]},
+};
+for(const [id,g] of Object.entries(GFX)){const s=shots.find(x=>x.id===id);if(!s)throw Error('GFX '+id);
+ if(g.tags)s.tags=[...(s.tags??[]),...g.tags];const {tags,...rest}=g;Object.assign(s,rest)}
+
 {let t=0;for(const s of shots){s.start=Math.round(t*FPS)/FPS;t+=s.sec}}
 export const duration=shots.reduce((a,s)=>a+s.sec,0);

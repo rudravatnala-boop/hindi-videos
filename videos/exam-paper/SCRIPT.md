@@ -39,3 +39,10 @@ Voice: Hindi, his script word for word. Caption: what appears on screen. Length 
 
 Storyboard: one image per moment listed in `at`, in `STORYBOARD.jpg`.
 
+
+## Look (rebuilt to match `bonfire-to-heater`)
+
+- **Lighting.** Every set sits in the same bright, contrasty range as the heater episode (exposure 1.26, bloom .36/1.0). Presets in `shots.js`: `night` (moon 3.0 + warm bedside lamp 3.8), `study` (key 1.55, lamp .85), `press` (room 4.5), `bank`, `hallL` (tube 2.2, sun 2.6), `vanL` (torch 7.5).
+- **Palette.** Deep teal bedroom walls against the warm lamp, sage study walls, warm clay press, cool steel bank — the same warm-versus-cool split the heater uses for GARAM/THANDA.
+- **Atmosphere.** `effects.js` gained `motes()` and `sparks()`; `world.js` wires dust motes into every set, warm light shafts (`flow()`) through the study window, the hall windows and the press lamps, and a spark fountain at the press roller. They animate only while their set is on screen.
+- **Graphics.** Headline cards (`big:`) at the story beats — ZERO, BAN GAYA PAPER!, PRESS, CENTRE, SET A ≠ SET B, A · B · C — plus contrast tags (`tags:`) and leader-line labels (`label:`) on props (CCTV, QR SEAL, STEEL TRUNK, REGISTER, STRONG ROOM, RED PEN). Cards and labels pop in on their own in `motion.js` unless a shot drives them.
