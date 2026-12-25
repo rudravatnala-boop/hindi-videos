@@ -9,7 +9,9 @@ export const steel=std(0xc9ced1,.24,.95),chrome=std(0xf1f3f4,.09,1),dark=std(0x2
 export const wire=(g,pts,r,m)=>add(g,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>V(...p))),pts.length*14,r,9),m);
 class Helix extends T.Curve{constructor(l,r,n){super();Object.assign(this,{l,r,n})}getPoint(u,o=V()){const a=u*this.n*2*PI;return o.set((u-.5)*this.l,this.r*cos(a),this.r*sin(a))}}
 export const helix=(l,r,w,n)=>new T.TubeGeometry(new Helix(l,r,n),n*22,w,7);
-export function hotMaterial(){const m=std(0x6b6460,.45,.75);m.userData.heat=h=>{m.emissive.setRGB(1,.02+.035*h,.002);m.emissiveIntensity=1.45*h*h};return m}
+export function hotMaterial(){const m=std(0x6b6460,.45,.75);m.userData.heat=h=>{m.color.set(0x6b6460).multiplyScalar(1-.72*Math.min(1,h));m.emissive.setRGB(1,.004+.012*h,.001);m.emissiveIntensity=1.25*h*h};
+ // front 0..1 is how far the glow has travelled along the wire.
+ const front={value:9};m.userData.front=front;m.defines={...m.defines,USE_UV:''};m.onBeforeCompile=q=>{q.uniforms.front=front;q.fragmentShader='uniform float front;\n'+q.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=1.-smoothstep(front-.05,front,vUv.x);totalEmissiveRadiance+=vec3(1.1,1.9,3.4)*smoothstep(front-.07,front-.01,vUv.x)*(1.-smoothstep(front-.01,front+.01,vUv.x))*step(front,1.05);')};return m}
 // Rounded rectangle with an opening, extruded into a casing.
 function frame(w,h,r,hole,depth){
  const s=new T.Shape(),p=(c,w,h,r)=>{c.moveTo(-w/2+r,-h/2);c.lineTo(w/2-r,-h/2);c.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);c.lineTo(w/2,h/2-r);c.quadraticCurveTo(w/2,h/2,w/2-r,h/2);c.lineTo(-w/2+r,h/2);c.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);c.lineTo(-w/2,-h/2+r);c.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2)};
@@ -45,7 +47,7 @@ export function makeHeater(){
  for(let i=0;i<5;i++){const geo=new T.PlaneGeometry(1,1,10,14),p=geo.attributes.position;for(let j=0;j<p.count;j++){const x=p.getX(j),v=p.getY(j)+.5,r=.026+.128*v,w=(.055+.06*sin(PI*Math.min(1,v*1.05+.1)))*(v>.93?.9:1);const a=x*w/r*.95+.35*v;p.setXYZ(j,r*sin(a),r*cos(a),x*.038*(1.2-.4*v))}geo.computeVertexNormals();
   const o=add(spin,geo,std(0x2f7f93,.4,.1,{side:T.DoubleSide}),0,0,0,0,0,i*2*PI/5)}
  // Bimetal cut-off, right side, visible when the casing is hidden.
- g=part('switch');g.position.set(.19,.1,-.06);g.scale.setScalar(.35);const cut=makeCutoff();g.add(cut);
+ g=part('switch');g.position.set(.19,.1,-.06);g.scale.setScalar(.5);const cut=makeCutoff();g.add(cut);
  // Tip-over switch below the base.
  g=part('tip');add(g,new T.BoxGeometry(.05,.034,.04),black,0,.035,-.02);const plunger=add(g,new T.CylinderGeometry(.008,.008,.04,18),brass,0,.012,-.02);
  g=part('cord');wire(g,[[.18,.09,-.12],[.22,.07,-.2],[.3,.015,-.28],[.5,.012,-.3],[.75,.012,-.5]],.006,black);
@@ -53,8 +55,8 @@ export function makeHeater(){
  let scorch;g=part('cloth');{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#d8d2c2';x.fillRect(0,0,256,256);x.fillStyle='#3f7f8c';for(const y of [14,34,206,226])x.fillRect(0,y,256,9);const plain=document.createElement('canvas');plain.width=plain.height=256;plain.getContext('2d').drawImage(c,0,0);const b=x.createRadialGradient(128,150,8,128,150,74);x.clearRect(0,0,256,256);b.addColorStop(0,'#1c0f08');b.addColorStop(.45,'#5b2f16e0');b.addColorStop(1,'#8a4a2000');x.fillStyle=b;x.fillRect(0,0,256,256);const map=new T.CanvasTexture(plain),burn=new T.CanvasTexture(c);map.colorSpace=burn.colorSpace=T.SRGBColorSpace;
   const path=new T.CatmullRomCurve3([[-.16,.36],[-.145,.52],[-.07,.6],[.05,.59],[.135,.52],[.142,.36],[.15,.2]].map(([z,y])=>V(0,y,z))),geo=new T.PlaneGeometry(1,1,40,60),p=geo.attributes.position;for(let i=0;i<p.count;i++){const u=p.getX(i),v=.5-p.getY(i),q=path.getPoint(v),w=Math.abs(v-.45)*2;p.setXYZ(i,u*.31+.012*sin(v*9),q.y+.012*sin(u*7)*w,q.z+.011*sin(u*24+v*2)*w)}geo.computeVertexNormals();add(g,geo,std(0xffffff,.96,0,{map,side:T.DoubleSide}));scorch=std(0xffffff,1,0,{map:burn,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});add(g,geo,scorch).castShadow=false}
  root.parts=parts;const home=Object.fromEntries(Object.entries(parts).map(([k,o])=>[k,o.position.clone()]));
- root.set=(names,{heat=0,spin:s=0,tip=0,bend=0,wind=1,off={},fan=1,scorch:burn=1}={})=>{for(const [k,o] of Object.entries(parts)){o.position.copy(home[k]);if(off[k])o.position.add(V(...off[k]))}for(const m of wound)m.geometry.setDrawRange(0,Math.floor(m.geometry.index.count*wind/42)*42);scorch.opacity=burn;
-  parts.reflector.children.forEach((o,i,all)=>{const k=T.MathUtils.smoothstep(fan*1.6-.6*i/(all.length-1),0,1);o.position.z=-.45*(1-k);o.visible=k>.02});for(const [k,o] of Object.entries(parts))o.visible=names.split(' ').includes(k);hot.userData.heat(heat);spin.rotation.z=s;led.visible=heat>0;plunger.position.y=.012-.024*tip;cut.bend(bend)};
+ root.set=(names,{heat=0,spin:s=0,tip=0,bend=0,wind=1,off={},fan=1,front=9,scorch:burn=1}={})=>{for(const [k,o] of Object.entries(parts)){o.position.copy(home[k]);if(off[k])o.position.add(V(...off[k]))}for(const m of wound)m.geometry.setDrawRange(0,Math.floor(m.geometry.index.count*wind/42)*42);scorch.opacity=burn;
+  parts.reflector.children.forEach((o,i,all)=>{const k=T.MathUtils.smoothstep(fan*1.6-.6*i/(all.length-1),0,1);o.position.z=-.45*(1-k);o.visible=k>.02});for(const [k,o] of Object.entries(parts))o.visible=names.split(' ').includes(k);hot.userData.heat(heat);hot.userData.front.value=front;spin.rotation.z=s;led.visible=heat>0;plunger.position.y=.012-.024*tip;cut.bend(bend)};
  return root
 }
 // Large, readable model of the bimetal cut-off.

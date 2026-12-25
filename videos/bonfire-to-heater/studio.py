@@ -8,7 +8,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-COLS = 7
+COLS = 8
 
 
 class Local(SimpleHTTPRequestHandler):
@@ -16,7 +16,11 @@ class Local(SimpleHTTPRequestHandler):
         pass
 
 
-def sheet(frames, shots, target, cols, width):
+def moments(s):
+    return s.get('at') or [s['sec'] * .82]
+
+
+def sheet(frames, panels, target, cols, width):
     from PIL import Image, ImageDraw, ImageFont
     height = width * 16 // 9
     bar, gap = 44, 8
@@ -25,9 +29,9 @@ def sheet(frames, shots, target, cols, width):
     draw = ImageDraw.Draw(out)
     font = ImageFont.load_default(size=22)
     for i, path in enumerate(frames):
-        s = shots[i]
+        s, t = panels[i]
         x, y = gap + i % cols * (width + gap), gap + i // cols * (height + bar + gap)
-        draw.text((x + 6, y + 9), f"{s['id']}   {s['start']:.1f}s", fill=(255, 177, 59), font=font)
+        draw.text((x + 6, y + 9), f"{s['id']}   {s['start'] + t:.1f}s", fill=(255, 177, 59), font=font)
         out.paste(Image.open(path).convert('RGB').resize((width, height), Image.LANCZOS), (x, y + bar))
     out.save(target, quality=90)
     print(target, out.size)
@@ -60,13 +64,15 @@ def board(url, only):
         shots, total, fps = page.evaluate('[board.shots, board.total, board.FPS]')
         for s in shots:
             if not only or s['id'] in only:
-                (out / f"{s['id']}.jpg").write_bytes(frame(page, min(round((s['start'] + s['sec'] * .82) * fps), total - 1)))
+                for t in moments(s):
+                    (out / f"{s['id']}-{t:.1f}.jpg").write_bytes(frame(page, min(round((s['start'] + t) * fps), total - 1)))
         chrome.close()
     if errors:
         raise SystemExit('Browser reported errors')
-    frames = [out / f"{s['id']}.jpg" for s in shots]
+    panels = [(s, t) for s in shots for t in moments(s)]
+    frames = [out / f"{s['id']}-{t:.1f}.jpg" for s, t in panels]
     if all(f.exists() for f in frames):
-        sheet(frames, shots, ROOT / 'STORYBOARD.jpg', COLS, 360)
+        sheet(frames, panels, ROOT / 'STORYBOARD.jpg', COLS, 360)
 
 
 def render(url, only):
@@ -99,7 +105,7 @@ def render(url, only):
     if all(p.exists() for p in parts):
         listing = work / 'list.txt'
         listing.write_text(''.join(f"file '{p.name}'\n" for p in parts))
-        final = out / 'Pura-Scene-Alaav-Se-Heater-1080x1920.mp4'
+        final = out / 'Pura-Scene-Bonfire-To-Heater-1080x1920.mp4'
         subprocess.run([ffmpeg, '-y', '-loglevel', 'error', '-f', 'concat', '-i', str(listing), '-c', 'copy', '-movflags', '+faststart', str(final)], check=True)
         print(final)
 

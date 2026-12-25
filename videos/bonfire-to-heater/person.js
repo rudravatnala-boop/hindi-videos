@@ -37,8 +37,8 @@ export async function makePerson(){
   for(let i=0;i<512;i+=64){c.fillStyle='#2f3b3199';c.fillRect(i,0,26,512);c.fillRect(0,i,512,26);c.fillStyle='#d7b36a90';c.fillRect(i+42,0,4,512);c.fillRect(0,i+42,512,4)}
   const r=random(9);for(let i=0;i<30000;i++){c.fillStyle=r()<.5?'#0000001c':'#ffffff18';c.fillRect(r()*512,r()*512,2,1)}}
  const plaid=new T.CanvasTexture(cloth);plaid.colorSpace=T.SRGBColorSpace;plaid.wrapS=plaid.wrapT=T.RepeatWrapping;plaid.repeat.set(2.4,1.6);plaid.anisotropy=8;
- const N=110,M=44,shawl=new T.Mesh(new T.PlaneGeometry(1,1,N,M),new T.MeshStandardMaterial({map:plaid,side:T.DoubleSide,roughness:.96,bumpMap:wool,bumpScale:.8}));
- shawl.castShadow=shawl.receiveShadow=true;shawl.frustumCulled=false;root.add(shawl);
+ const N=110,M=44,shawl=new T.Mesh(new T.PlaneGeometry(1,1,N,M),new T.MeshStandardMaterial({map:plaid,side:T.DoubleSide,roughness:.96,bumpMap:wool,bumpScale:.8,vertexColors:true}));
+ {const n=(N+1)*(M+1);shawl.geometry.setAttribute('color',new T.BufferAttribute(new Float32Array(n*3).fill(1),3))}shawl.castShadow=shawl.receiveShadow=true;shawl.frustumCulled=false;root.add(shawl);
  const scarf=new T.Mesh(new T.TorusGeometry(.082,.034,14,60),band.material);scarf.rotation.x=PI/2-.12;scarf.castShadow=true;root.add(scarf);
  const shade=contact(.95,.7,.7);root.add(shade);
  const local=v=>v.clone().applyQuaternion(root.quaternion);
@@ -65,13 +65,14 @@ export async function makePerson(){
    for(const f of ['Index','Middle','Ring','Pinky'])for(const j of [1,2]){const o=b[s+'Hand'+f+j];if(o)o.rotateX((p.curl??.18)*(j===2?1.2:1))}
   }
   scarf.position.set(0,neck.y+.022,neck.z+.012);scarf.visible=shawl.visible=p.shawl!==false;
-  if(shawl.visible){const q=shawl.geometry.attributes.position,uv=shawl.geometry.attributes.uv,len=p.shawlLength??(p.sit?.6:.68),lean=p.lean??.05;
+  if(shawl.visible){const q=shawl.geometry.attributes.position,uv=shawl.geometry.attributes.uv,col=shawl.geometry.attributes.color,len=p.shawlLength??(p.sit?.6:.68),lean=p.lean??.05;
    for(let j=0;j<=M;j++)for(let i=0;i<=N;i++){const u=i/N,v=j/M,gap=.3+.3*v,a=gap+u*(2*PI-2*gap),s=T.MathUtils.smoothstep(v,0,.3);
-    const rx=.085+(.265-.085)*s+.055*v,rz=.088+(.165-.088)*s+.075*v,fold=(.004+.02*v)*(sin(a*9+2*v)+.5*sin(a*17+1));
+    const rx=.085+(.292-.085)*s+.045*v,rz=.088+(.182-.088)*s+.07*v,fold=(.004+.02*v)*(sin(a*9+2*v)+.5*sin(a*17+1));
     const y=neck.y+.035-.115*s*(.35+.65*abs(sin(a)))-len*Math.max(0,v-.1);
-    q.setXYZ(j*(N+1)+i,(rx+fold)*sin(a),y+.008*sin(a*7)*v,neck.z-.012+(rz+fold)*cos(a)-(neck.y-y)*Math.tan(lean)*.75);if(p.wind)q.setX(j*(N+1)+i,q.getX(j*(N+1)+i)+p.wind*v*v*(.09+.045*sin(t*9+a*2+v*3)));uv.setXY(j*(N+1)+i,u,v)}
-   q.needsUpdate=uv.needsUpdate=true;shawl.geometry.computeVertexNormals()}
+    q.setXYZ(j*(N+1)+i,(rx+fold)*sin(a),y+.008*sin(a*7)*v,neck.z-.012+(rz+fold)*cos(a)-(neck.y-y)*Math.tan(lean)*.75);if(p.wind)q.setX(j*(N+1)+i,q.getX(j*(N+1)+i)+p.wind*v*v*(.09+.045*sin(t*9+a*2+v*3)));uv.setXY(j*(N+1)+i,u,v);
+    const f=(p.frost??0)*Math.max(0,-cos(a)*1.25+.12)*T.MathUtils.smoothstep(.62*sin(i*.9+j*1.7)*sin(j*.8-i*.35)+.55*sin(i*2.3)*sin(j*2.1),-.55,.5);col.setXYZ(j*(N+1)+i,1+5*f,1+6*f,1+9*f)}
+   q.needsUpdate=uv.needsUpdate=col.needsUpdate=true;shawl.geometry.computeVertexNormals()}
   root.updateMatrixWorld(true)
  };
- root.head=()=>pos(b.Head);return root
+ root.head=()=>pos(b.Head);root.hand=s=>pos(b[s+'HandMiddle1']);return root
 }

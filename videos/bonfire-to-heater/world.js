@@ -86,6 +86,7 @@ export async function makeWorld(renderer){
   room:smoke(60,(u,a,b)=>u<.35?V(.2*a*u*3,.85+1.35*u/.35,.2*b*u*3):V(1.9*a*(u-.2),2.15-.95*(u-.35)*Math.abs(b),1.1*b*(u-.1)),{size:.75,grow:1.25,opacity:.46,color:0xa39b94,seed:5,speed:.07}),
   out:smoke(34,(u,a,b)=>V(.95*u*u+.1*a*u,3.45+1.7*u,.1*b*u),{size:.24,grow:3.6,opacity:.5,color:0xb7bcc6,seed:6}),
   gas:smoke(46,(u,a,b)=>V(2*a,.15+1.6*Math.abs(((u*1.0+b)%1)),1.2*b),{size:.95,grow:.35,opacity:.28,color:0x9db83e,seed:9,speed:.05,fade:.3}),
+  steam:smoke(44,(u,a,b)=>V(.02*a+.07*a*u,.965+.34*u,.02*b),{size:.07,grow:2.8,opacity:.3,seed:23,color:0xf2f6ff,speed:1.1}),
   melt:smoke(34,(u,a,b)=>V(.35+.09*a+.06*a*u,1.36+.7*u,-.02+.05*b),{size:.16,grow:2.6,opacity:.3,seed:13,color:0x77716c})};smokes.breath=smoke(12,(u,a,b)=>V(.03*a*u,.05*u+.02*b*u,.34*u),{size:.04,grow:3.6,opacity:.15,color:0xdfeaff,seed:21,speed:.55});for(const s of Object.values(smokes))scene.add(s);
  const sparks=new T.Group();scene.add(sparks);for(let i=0;i<16;i++)add(sparks,new T.SphereGeometry(.0035,6,5),new T.MeshBasicMaterial({color:new T.Color(4,3,1.4)})).castShadow=false;
  // Falling snow-like frost motes.
@@ -97,19 +98,23 @@ export async function makeWorld(renderer){
  const heater=makeHeater();scene.add(heater);
  const cutoff=makeCutoff();scene.add(cutoff);const cutWire=new T.Group();cutoff.add(cutWire);wire(cutWire,[[-.16,.062,.035],[-.24,.075,.05],[-.34,.02,.07],[-.6,.01,.05]],.009,red);wire(cutWire,[[.15,.062,.035],[.24,.075,.05],[.34,.02,.07],[.6,.01,.05]],.009,red);
  const spark=new T.Group();cutoff.add(spark);
- // Inside the wire: free electrons strike atoms and leave heat.
- const macro=G();const atoms=[],electrons=[];{const glass=new T.MeshPhysicalMaterial({color:0xff8a4a,transparent:true,opacity:.13,roughness:.15,side:T.DoubleSide,depthWrite:false,emissive:0xff4a10,emissiveIntensity:.25});add(macro,new T.CylinderGeometry(.62,.62,5,64,1,true),glass,0,0,0,0,0,PI/2).castShadow=false;
-  for(let i=-5;i<=5;i++)for(const [y,z] of [[.3,-.22],[-.3,-.22],[0,.12],[.36,.2],[-.36,.2]]){const x=i*.36+(y===0?.18:0),m=std(0xc77a4a,.35,.25,{emissive:0xff3a08}),o=add(macro,new T.SphereGeometry(.088,32,22),m,x,y,z);atoms.push([m,x,y,z,o])}
-  const em=new T.MeshBasicMaterial({color:new T.Color(.35,1.5,3.2)}),tm=new T.MeshBasicMaterial({color:new T.Color(.2,.9,2),transparent:true,opacity:.35,depthWrite:false});for(let i=0;i<30;i++){const g=new T.Group();macro.add(g);add(g,new T.SphereGeometry(.027,18,12),em).castShadow=false;const q=add(g,new T.ConeGeometry(.022,.3,14),tm,-.15,0,0,0,0,PI/2);q.castShadow=false;electrons.push([g,rnd(),rnd()*6.28,.12+.4*rnd()])}}
  const heatRays=flow([-.12,-.04,.04,.12].flatMap(x=>[-.07,.07].map(y=>[[x,1.075+y,.06],[x*1.5,1.08+y*1.3,.4],[x*2.2,1.08+y*1.9,.95]])),{color:0xff7a22,radius:.009});scene.add(heatRays);
- // Side view: cold air in blue, over the coil, out orange.
- const coldAir=flow([-.1,0,.1].flatMap(x=>[-.11,0,.11].map(y=>[[x*1.6,1.075+y*1.6,-.72],[x,1.075+y,-.32],[x,1.075+y,-.1]])),{color:0x55b7ff,radius:.0085}),warmAir=flow([-.1,0,.1].flatMap(x=>[-.11,0,.11].map(y=>[[x,1.075+y,.0],[x,1.075+y,.25],[x*1.8,1.1+y*1.7,.8]])),{color:0xff7420,radius:.0085});scene.add(coldAir,warmAir);
  const roomAir=flow([0,1,2,3].flatMap(i=>[[[.62,.35+.05*i,.2],[.2-.2*i,.55+.2*i,.75],[-1.1,1.0+.22*i,.5-.2*i],[-1.5,1.75+.1*i,-.7],[-.2,2.1-.12*i,-1.1],[1.3,1.75-.2*i,-.9],[1.6,.8-.1*i,-.2]]]),{color:0xff8a35,radius:.014,opacity:.75});scene.add(roomAir);
  const drumHeat=flow(Array.from({length:12},(_,i)=>{const a=i*PI/6;return[[.33*cos(a),.42,.33*sin(a)],[.62*cos(a),.5,.62*sin(a)],[1*cos(a),.66,1*sin(a)]]}),{color:0xff7a28,radius:.013});scene.add(drumHeat);
  const person=await makePerson();scene.add(person);
- // End line-up plinths.
- const lineup=G();{const f2=fire(.42,.55,4);f2.position.set(-.98,.06,0);lineup.add(f2);lineup.userData.fires=[f2];const l2=logs.clone();l2.scale.setScalar(.58);l2.position.set(-.98,.0,0);lineup.add(l2);
-  const d2=drum.clone();d2.scale.setScalar(.72);d2.position.set(-.36,0,0);lineup.add(d2);const f3=fire(.3,.42,4);f3.position.set(-.36,.48,0);lineup.add(f3);lineup.userData.fires.push(f3);const d3=drum.clone();d3.scale.setScalar(.72);d3.position.set(.27,0,0);lineup.add(d3);const c3=chimney.clone();c3.scale.setScalar(.72);c3.position.set(.27,0,0);lineup.add(c3)}
+ // Burning stick he lights the bonfire with, held in the right hand.
+ const torch=G();add(torch,new T.CylinderGeometry(.011,.014,.44,10),surf.wood(0x7a5233),0,.12,0);const torchFire=fire(.15,.24,4);torch.add(torchFire);
+ // The finished heater, drawn as a glowing outline around the first fire.
+ const plan=G(),planLines=[];{const m=new T.MeshBasicMaterial({color:new T.Color(.12,.62,.85),transparent:true,depthTest:false}),line=(pts,closed=false,r=.0036)=>{const c=new T.CatmullRomCurve3(pts.map(p=>V(...p)),closed,'catmullrom',.12),o=new T.Mesh(new T.TubeGeometry(c,pts.length*8,r,6,closed),m);o.renderOrder=9;plan.add(o);planLines.push(o)};
+  const rect=(w,h,z,r=.04)=>[[-w+r,-h],[w-r,-h],[w,-h+r],[w,h-r],[w-r,h],[-w+r,h],[-w,h-r],[-w,-h+r]].map(([x,y])=>[x,.3+y,z]);
+  line(rect(.25,.23,.09),true);line(rect(.21,.185,.09),true);line(rect(.25,.23,-.11),true);for(const x of [-.245,.245])for(const y of [.08,.52])line([[x,y,.09],[x,y,-.11]]);
+  for(let i=-4;i<=4;i++)line([[i*.045,.12,.1],[i*.045,.48,.1]],false,.002);for(const y of [.225,.375])line([[-.19,y,.03],[.19,y,.03]],false,.007);for(const s of [-1,1])line([[s*.14,.07,.05],[s*.14,.01,.05],[s*.2,.01,.05]]);plan.userData.m=m}
+ // Dust and grit thrown out when a part lands.
+ const dust=G(),grit=[];for(let i=0;i<34;i++){const q=smoke(1,()=>V(),{size:.2,grow:0,opacity:1,color:0xb9a892,seed:i*7+3}).children[0];dust.add(q);grit.push([q,i*2.4+rnd()*.5,.55+.75*rnd(),rnd()])}
+ const chips=[];for(let i=0;i<30;i++){const q=add(dust,new T.SphereGeometry(.005,5,4),new T.MeshBasicMaterial({color:new T.Color(4,1.7,.4)}));q.castShadow=false;chips.push([q,i*2.1,.5+rnd(),rnd()])}
+ const lick=fire(.2,.3,4);scene.add(lick);
+ // One drop of water that hits the hot wire.
+ const bead=G();{const p=Array.from({length:25},(_,i)=>{const a=i/24*PI;return new T.Vector2(Math.max(0,.0105*sin(a)*sin(a/2)**1.3),.004+.017*cos(a))});add(bead,new T.LatheGeometry(p,24),std(0x3f9fe0,.06,.35,{emissive:0x1b5f9a,emissiveIntensity:.5}))}
 
  // ---------- Lights ----------
  const hemi=new T.HemisphereLight(0x9db9e6,0x3a2a22,.5);scene.add(hemi);
@@ -118,7 +123,7 @@ export async function makeWorld(renderer){
  const fireLight=new T.PointLight(0xff9448,0,9,1.6);fireLight.castShadow=true;fireLight.shadow.mapSize.setScalar(1024);fireLight.shadow.normalBias=.02;scene.add(fireLight);
  const coilLight=new T.PointLight(0xff4f1e,0,3.2,1.8);scene.add(coilLight);const lampLight=new T.PointLight(0xffc27a,0,7,1.5);lampLight.position.set(.15,2.05,-.15);scene.add(lampLight);
 
- const all={yard,room,sides,roof,bed,board,bulb,stool,table,hearth,drum,chimney,woodpile,heater,cutoff,macro,lineup,gust,gustRound,heatRays,coldAir,warmAir,roomAir,drumHeat,person,...Object.fromEntries(Object.entries(smokes).map(([k,s])=>['smoke_'+k,s]))};
+ const all={yard,room,sides,roof,bed,board,bulb,stool,table,hearth,drum,chimney,woodpile,heater,cutoff,torch,plan,dust,bead,gust,gustRound,heatRays,roomAir,drumHeat,person,...Object.fromEntries(Object.entries(smokes).map(([k,s])=>['smoke_'+k,s]))};
  // Reflections only on metal and glaze. Matte surfaces get the same light from the hemisphere, at half the render cost.
  const shiny=new Set(),AMBIENT=1.8;scene.traverse(o=>{const m=o.material;if(m?.isMeshStandardMaterial&&(m.metalness>.3||m.roughness<.4)&&!m.userData.s){m.envMap=env;shiny.add(m)}});
  const lights=[moonLight,key,fireLight,coilLight,lampLight];
@@ -134,16 +139,19 @@ export async function makeWorld(renderer){
   coals.forEach(([m,a])=>m.emissiveIntensity=(s.coals??f)*(1.2+2.4*a)*(1+.2*sin(time*5+a*30)));char.emissiveIntensity=.12*(s.coals??f);drum.position.y=s.drumY??0;chimney.position.y=s.chimneyY??0;drum.userData.skin.emissiveIntensity=(s.drumHeat??0)*.55;
   if(on.has('woodpile')){stack(s.wood??9);woodpile.position.set(...(s.woodAt??[.75,0,-.35]))}
   for(const [n,x] of Object.entries(smokes))if(x.visible&&n!=='breath')x.update(time,typeof s.smoke==='object'?s.smoke['smoke_'+n]:s.smoke??1);mist.update(time);motes.forEach(([q,x,o,z])=>{const u=(o+time*.05)%1;q.position.set(x+.2*sin(u*9+x)+(s.lean?u*1.5:0),2.8*(1-u),z)});
-  for(const [n,g] of Object.entries({gust,gustRound,heatRays,coldAir,warmAir,roomAir,drumHeat}))if(g.visible)g.update(time,typeof s.flow==='object'?s.flow[n]:s.flow??1);
-  lineup.userData.fires.forEach(q=>q.update(time,.5));
+  for(const [n,g] of Object.entries({gust,gustRound,heatRays,roomAir,drumHeat}))if(g.visible)g.update(time,typeof s.flow==='object'?s.flow[n]:s.flow??1);
+ {const k=s.planK??0;plan.visible=k>.01;plan.position.set(0,.03,.02);plan.scale.setScalar(s.planScale??1.9);plan.userData.m.opacity=s.planFade??1;planLines.forEach((o,i)=>{const n=o.geometry.index.count,q=Math.min(1,Math.max(0,k*1.7-.7*i/planLines.length));o.geometry.setDrawRange(0,Math.floor(n*q/6)*6)})}
+  {const h=s.hit,k=h?.k??0;dust.visible=k>0&&k<1;if(dust.visible){const R=h.r??.5,e=1-(1-k)**2.6;dust.position.set(...h.at);grit.forEach(([q,a,v,b])=>{const r=R*(.45+e*v);q.position.set(r*cos(a),.05+.22*R*e*b,r*sin(a));q.scale.setScalar(R*(.45+1.2*e));q.material.opacity=.6*(1-k)**1.5*(h.dust??1)});chips.forEach(([q,a,v,b])=>{const r=R*(.4+1.7*k*v);q.position.set(r*cos(a),.03+R*(2.6*k*b-2.6*k*k),r*sin(a));q.visible=q.position.y>0&&k<.8})}}
+  lick.visible=s.lick>0;if(s.lick>0){lick.position.set(.38,1.29,.1);lick.scale.setScalar(s.lick);lick.update(time,.5,0,false)}
+  bead.visible=!!s.bead;if(s.bead)bead.position.set(...s.bead);
   bed.position.x=s.bedX??-1.6;stool.position.set(...(s.stoolAt??[0,0,-1]));table.position.set(...(s.tableAt??[0,0,0]));
   plug.position.z=s.plugOut??0;frostMap(s.warm??0);rocker.rotation.x=s.power?.14:-.14;
   const h=s.heater??{};heater.position.set(...(h.at??[0,.775,0]));heater.rotation.set(h.pitch??0,h.yaw??0,h.roll??0);heater.scale.setScalar(h.scale??1);heater.set(h.parts??'',{...h,heat:h.heat??0,spin:h.spin??time*24,tip:h.tip??0,bend:h.bend??0});
   coilLight.position.set(0,h.parts?.includes('coil')?.2:.3,.34).multiplyScalar(h.scale??1).applyEuler(heater.rotation).add(heater.position);
   cutoff.position.set(...(s.cutAt??[0,.775,0]));cutoff.scale.setScalar(s.cutScale??1.5);cutoff.bend(s.bend??0);
-  atoms.forEach(([m,x,y,z,o],i)=>{const j=s.jitter??0;o.position.set(x+j*sin(time*61+i*2),y+j*sin(time*53+i*5),z);m.emissiveIntensity=(s.macroHeat??1)*(.15+1.5*Math.max(0,sin(x*2.3+y*5+time*6))**3)});electrons.forEach(([g,u,a,r])=>{const x=((u*4+time*.9)%1+Math.floor(u*4))-2;g.position.set(x,r*sin(a)+.05*sin(x*16+a),r*cos(a)+.05*cos(x*14+a));g.rotation.z=.3*cos(x*16+a)});
   if(on.has('person')){person.pose(s.person,time);if(s.breath){const b=smokes.breath,h=person.head();b.visible=true;b.rotation.y=s.person.yaw??0;b.position.copy(h).add(V(0,-.01,.14).applyAxisAngle(V(0,1,0),b.rotation.y));b.update(time,s.breath*Math.max(0,sin(time*2.6)))}}
-  sparks.visible=!!s.spark;if(s.spark){const q=on.has('cutoff')?V(.21,.92,0):V(.05,.965,.01);sparks.children.forEach((o,i)=>{const r=.015+.085*((time*7+i*.37)%1);o.position.copy(q).add(V(r*cos(i*2.4),r*Math.abs(sin(i*1.7)),r*sin(i*2.4)))})}
+  torch.visible=!!s.torch;if(s.torch){torch.position.copy(person.hand('Right'));torch.quaternion.setFromUnitVectors(V(0,1,0),V(...s.torch.dir).normalize());torchFire.position.set(0,.31,0);torchFire.quaternion.copy(torch.quaternion).invert();torchFire.visible=s.torch.lit>0;torchFire.scale.setScalar(Math.max(.01,s.torch.lit));torchFire.update(time,.75*s.torch.lit,0,false)}
+  sparks.visible=!!s.spark;if(s.spark){const q=V(...(s.sparkAt??[.05,.965,.01]));sparks.children.forEach((o,i)=>{const r=.015+.085*((time*7+i*.37)%1);o.position.copy(q).add(V(r*cos(i*2.4),r*Math.abs(sin(i*1.7)),r*sin(i*2.4)))})}
   room.userData.calendar.visible=s.card==null;
   for(const q of lights)q.visible=q.intensity>.001;
   cutoff.userData.heat(s.stripHeat??0);
