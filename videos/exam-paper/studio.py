@@ -40,7 +40,7 @@ def sheet(frames, panels, target, cols, width):
 def browser(api, url, errors):
     exe = os.environ.get('CHROME_PATH')
     launch = {'executable_path': exe} if exe else {'channel': 'chrome'}
-    extra = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader'] if exe else []
+    extra = ['--no-sandbox', '--no-zygote', '--single-process', '--use-gl=angle', '--use-angle=swiftshader', '--in-process-gpu', '--disable-dev-shm-usage'] if exe else []
     chrome = api.chromium.launch(args=extra + ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], **launch)
     page = chrome.new_page()
     page.set_default_timeout(600000)

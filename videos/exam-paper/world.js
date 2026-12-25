@@ -116,6 +116,39 @@ export async function makeWorld(renderer){
  const vanPackets=[];for(const [x,z,r] of [[-.16,.02,.1],[.17,.03,-.2],[.02,-.12,.5]]){const p=packet({w:.26,d:.2,h:.035});p.position.set(x,.33,z);p.rotation.y=r;trunk.add(p);vanPackets.push(p)}
  const darkHand=hand(0x34343c);darkHand.position.set(.75,.62,-.1);darkHand.rotation.set(-1.2,-PI/2,0);van.add(darkHand);
  const torch=new T.SpotLight(0xfff2d0,0,4,.42,.5,1.2);torch.position.set(-.7,1.3,.6);van.add(torch);van.add(torch.target);torch.target.position.set(0,.3,-.1);
+ // Van body, wheels and open rear doors — only the outside is drawn, so the cargo interior stays clear.
+ const shellMat=std(0xe9e7e0,.5,.2);
+ for(const s2 of [-1,1])box(van,shellMat,s2*.965,.74,-.32,.05,1.5,2.4);
+ box(van,shellMat,0,1.47,-.32,1.94,.06,2.4);box(van,shellMat,0,.02,-.32,1.94,.08,2.4);
+ box(van,shellMat,0,.74,-1.5,1.94,1.5,.06);box(van,shellMat,0,1.42,.86,1.94,.16,.06);box(van,shellMat,0,.06,.86,1.94,.12,.06);
+ for(const s2 of [-1,1])box(van,shellMat,s2*.905,.74,.86,.13,1.5,.06);
+ box(van,shellMat,0,.55,-1.95,1.8,1.1,1.0);box(van,shellMat,0,1.12,-1.5,1.86,.5,.5);
+ for(const s2 of [-1,1])box(van,std(0xb5281c,.6),s2*.992,.98,-.32,.02,.3,2.36);
+ for(const [x,z] of [[-.86,1.02],[.86,1.02],[-.86,-1.62],[.86,-1.62]]){
+  add(van,new T.CylinderGeometry(.31,.31,.2,20),std(0x24262a,.85),x,.31,z,0,0,PI/2);
+  add(van,new T.CylinderGeometry(.13,.13,.22,14),std(0x9aa0a6,.4,.8),x,.31,z,0,0,PI/2)}
+ for(const s2 of [-1,1]){const d=new T.Group();d.position.set(s2*.97,.05,.79);d.rotation.y=-s2*2.75;van.add(d);
+  box(d,shellMat,s2*-.45,.72,0,.9,1.44,.05);box(d,std(0xb5281c,.7),s2*-.45,.72,-.03,.88,.4,.02)}
+ box(van,std(0xb5281c,.6),0,.62,-1.96,1.82,.22,1.02);
+ box(van,std(0x2a2c31,.85),0,1.5,-.32,1.9,.06,2.36);
+ for(const s2 of [-1,1])add(van,new T.BoxGeometry(.34,.14,.05),new T.MeshBasicMaterial({color:new T.Color(5,4.4,3.4)}),s2*.62,.66,-2.46);
+ add(van,new T.BoxGeometry(1.7,.1,.05),std(0x2a2c31,.8),0,.42,-2.46);
+ // Street: asphalt, lane paint, kerbs, a far wall, sodium lamps and trees.
+ const street=G();van.add(street);
+ box(street,std(0x24262b,.96),0,-.07,5,15,.08,16);
+ for(let z=-2;z<12;z+=2.4)box(street,std(0xcfc9b4,.8),0,.002,z,1.9,.014,.14);
+ for(const x of [-3.4,3.4]){box(street,std(0x8d8578,.95),x,.05,5,.5,.12,16)}
+ for(const x of [-4.2,4.2])box(street,std(0x6b6357,.96),x,1.5,7,3.4,3,3);
+ for(const [x,z] of [[-3.0,-1.0],[3.0,4.0],[-3.0,8.5]]){
+  const p=new T.Group();p.position.set(x,0,z);street.add(p);
+  add(p,new T.CylinderGeometry(.05,.08,5.2,10),std(0x8a9096,.5,.7),0,2.6,0);
+  add(p,new T.BoxGeometry(1.0,.06,.06),std(0x8a9096,.5,.7),.46,5.14,0);
+  add(p,new T.BoxGeometry(.36,.09,.18),new T.MeshBasicMaterial({color:new T.Color(4,3.2,2.1)}),.9,5.08,0);
+  const l=new T.PointLight(0xffd9a0,16,10,1.6);l.position.set(.9,4.9,0);p.add(l)}
+ for(const [x,z,h] of [[-4.4,1.5,3.2],[-4.4,7.0,2.7],[4.4,9.5,3.0]]){
+  add(street,new T.CylinderGeometry(.12,.19,h,8),std(0x7a5a38,.92),x,h/2,z);
+  const leaf=new T.MeshStandardMaterial({color:0x2f6b34,roughness:.9});
+  for(let i=0;i<3;i++){const q=new T.Mesh(new T.SphereGeometry(.85-i*.12,10,8),leaf);q.position.set(x+(i-1)*.35,h+.2-i*.25,z+(i%2)*.3);street.add(q)}}
 
  // ---------- Bank strong room ----------
  const bank=G();box(bank,surf.cobble(0x5f5d57),0,-.05,0,3.6,.1,3);box(bank,surf.clay(0x9b988c),0,1.35,-1.35,3.6,2.7,.2);box(bank,surf.clay(0x918e82),-1.8,1.35,.2,.2,2.7,3.2);box(bank,surf.clay(0x918e82),1.8,1.35,.2,.2,2.7,3.2);box(bank,std(0x4a4842,.9),0,2.7,.2,3.6,.1,3.2);
@@ -211,6 +244,27 @@ export async function makeWorld(renderer){
  {const f=add(flag,new T.PlaneGeometry(.9,.55),new T.MeshStandardMaterial({color:0xe8792a,roughness:.85,side:T.DoubleSide}),.47,4.1,0);
   const na=add(flag,new T.CircleGeometry(.09,16),new T.MeshBasicMaterial({color:0x1d3a8a}),.47,4.1,.002)}
 
+ // ---------- The leak spreads: five students in the dark, every screen showing the same page ----------
+ const leakRoom=G();leakRoom.position.set(0,0,-40);
+ box(leakRoom,std(0x2b313b,.96),0,-.05,0,6.2,.1,5.4);
+ box(leakRoom,std(0x252b34,.96),0,1.4,-2.5,6.2,2.8,.2);
+ for(const x of [-3.05,3.05])box(leakRoom,std(0x20252d,.96),x,1.4,0,.2,2.8,5.4);
+ box(leakRoom,std(0x1a1e24,.96),0,2.78,0,6.2,.12,5.4);
+ {const w=pane((x,a,b)=>{const g=x.createLinearGradient(0,0,0,b);g.addColorStop(0,'#0d1b33');g.addColorStop(1,'#2c4a6a');x.fillStyle=g;x.fillRect(0,0,a,b);
+   x.fillStyle='#e9eef7';x.beginPath();x.arc(a*.72,b*.26,b*.085,0,7);x.fill();x.fillStyle='#0d1b33';x.beginPath();x.arc(a*.76,b*.23,b*.075,0,7);x.fill();
+   x.fillStyle='#dfe8f5';const r=random(5);for(let i=0;i<40;i++){x.globalAlpha=.3+r()*.7;x.fillRect(r()*a,r()*b*.55,2,2)}x.globalAlpha=1});
+  w.scale.set(1.15,1.2,1);w.position.set(1.55,1.6,-2.39);leakRoom.add(w);
+  for(const [x,y,W,H] of [[1.55,2.24,1.36,.08],[1.55,.96,1.36,.08],[.9,1.6,.08,1.36],[2.2,1.6,.08,1.36],[1.55,1.6,1.3,.04],[1.55,1.6,.04,1.3]])box(leakRoom,std(0x4a3a2a,.9),x,y,-2.37,W,H,.08)}
+ const leakPhones=[];
+ for(const [x,z,ry,sk,sh] of [[-1.55,-.45,.55,0xc98d63,0x6b8fb3],[-.55,.45,-.45,0x8a5a34,0xa33a2a],[.55,-.35,.95,0xb87a52,0x3f7a4b],[1.55,.55,-.75,0xa06a44,0x5b4a8a],[0,-1.35,.15,0xd09a6a,0xd3a232]]){
+  const st=student(sh,{skin:sk});st.position.set(x,0,z);st.rotation.set(.17,ry,0);leakRoom.add(st);
+  const ph=phone();ph.scale.setScalar(1.35);ph.position.set(x+.05*Math.sin(ry),1.1,z+.26*Math.cos(ry));ph.rotation.set(-1.15,ry,0);
+  ph.userData.draw({n:6,photo:1,time:'02:41'});ph.traverse(m=>{if(m.isMesh&&m.material.map)m.material.color.setRGB(.62,.68,.8)});leakRoom.add(ph);leakPhones.push(ph);
+  const gl=new T.PointLight(0xcfe2ff,.34,1.1,1.7);gl.position.set(x,1.14,z+.42);leakRoom.add(gl);
+ }
+ const leakFlow=flow([-.9,0,.9].map(dy=>[[-1.55,1.05+dy*.15,-.1],[-.55,1.12+dy*.12,.05],[.55,1.06+dy*.1,-.05],[1.55,1.12+dy*.15,0]]),{color:0xff3a2a,radius:.0035,opacity:.32});
+ leakRoom.add(leakFlow);
+
  // ---------- Fan of sets ----------
  const fan=G();const fanSheets=['A','B','C'].map((st,i)=>{const s=sheet({set:st});s.userData.draw({set:st,questions:questionsFor(st)});fan.add(s);return s});fan.position.set(0,1.1,0);
  // Wall of floating sets in the hall shot is the same group.
@@ -245,7 +299,7 @@ export async function makeWorld(renderer){
  addAtmos(bank,motes(55,{size:[3,2,2.4],at:[0,1.3,-.3],color:0xcfe0ff,r:.004,speed:.02,seed:11}));
  addAtmos(van,motes(34,{size:[1.5,1.1,1.3],at:[0,.65,-.1],color:0xffe6b8,r:.003,speed:.05,seed:15}));
 
- const all={bedroom,bed,table0,clockBed,studyRoom,deskUnit,pick,rowDesks,chair0,press,machine,belt,outTable,pack,lockerRow,van,trunk,bank,racks,almirah,counter,hall,seats,fan,heroSheet,pen,redpen,heroPhone,dust,packPacket,hallPacket,setA,setB,setSeal,counterPacket,...Object.fromEntries(Object.entries(P).map(([k,v])=>['p_'+k,v]))};
+ const all={leakRoom,bedroom,bed,table0,clockBed,studyRoom,deskUnit,pick,rowDesks,chair0,press,machine,belt,outTable,pack,lockerRow,van,trunk,bank,racks,almirah,counter,hall,seats,fan,heroSheet,pen,redpen,heroPhone,dust,packPacket,hallPacket,setA,setB,setSeal,counterPacket,...Object.fromEntries(Object.entries(P).map(([k,v])=>['p_'+k,v]))};
  const shiny=new Set(),AMBIENT=1.8;scene.traverse(o=>{const m=o.material;if(m?.isMeshStandardMaterial&&(m.metalness>.3||m.roughness<.4)&&!m.userData.s){m.envMap=env;shiny.add(m)}});
  const lights=[moonLight,key,lampLight,roomLight,glowLight,tubeLight,sunPatch,torch,flashCube];
  const writePose={x:0,z:-.62,yaw:0,sit:.45,lean:.32,head:[.5,0],shawl:false,curl:.62,palm:[0,-.8,.6]};
@@ -284,6 +338,7 @@ export async function makeWorld(renderer){
   // Hall.
   setA.visible=!!s.sets;setB.visible=!!s.sets;setA.position.set(-.33,.757+(s.setDrop??0),-1.5+ (s.setDrop??0)*.6);setB.position.set(.33,.757,-1.5);setSeal.visible=!!s.setSeal;setSeal.position.set(-.33,.762+(s.setDrop??0),-1.5);setSeal.scale.set(1-(s.sealCut??0),1,1);setSeal.position.x=-.33+(s.sealCut??0)*.08;
   hallPacket.visible=!!s.hallPacket;hallPacket.position.set(...(s.hallPacketAt??[0,.95,-3.62]));hallPacket.rotation.set(...(s.hallPacketRot??[0,0,0]));hallPacket.userData.seal.scale.x=1-(s.envelopeCut??0);
+  if(on.has('leakRoom')){leakPhones.forEach((q,i)=>{q.position.y=1.02+.012*sin(time*1.6+i*1.7);q.rotation.z=.03*sin(time*.9+i)});leakFlow.update(time,.3+.18*sin(time*2))}
   doorLeaf.rotation.y=s.door??1.85;
   fan.visible=on.has('fan');if(fan.visible){fanSheets.forEach((f,i)=>{const a=(i-1)*(.35+(s.fanK??0)*.35);f.position.set(sin(a)*.42*(s.fanK??0),0,(i-1)*.02);f.rotation.set(0,0,a*.9);f.rotation.y=(i-1)*.25*(s.fanK??0)})}
   // People poses.
