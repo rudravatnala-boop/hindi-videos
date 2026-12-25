@@ -40,7 +40,7 @@ const M={
  '22'(s,t,u){const f=t-1.1;from(s,[[-.28,1.9,-.72],[-.72,.93,.1],48],ease(u,0,1));s.flash=max(0,1-abs(f)*6)*.8;s.flashLight=10*max(0,1-abs(f)*8);s.flashAt=[-.75,.95,-.02];s.tags[0][3]=(ease(t,1.2,1.4));s.people.principal.R=[.0+.02*sin(t*2),.98,.5];s.people.principal.L=[.24,1.0,.5]},
  '23'(s,t,u){from(s,[[-1.3,1.3,.6],[-.3,.9,-1.0],40],ease(u,0,1));s.almirah=ease(t,1.1,1.9);hit(s,t-1.9,[1.3,.9,-.75],.3,{dust:.2,sec:.5});jolt(s,t-1.9,.006)},
  '24'(s,t,u){const k=ease(t,.2,1.0);from(s,[[-.4,1.15,.4],[-.75,.82,-.05],30],ease(u,0,1));s.peel=k;s.pulse=k*(.35+.3*sin(t*14));jolt(s,t-1.0,.01);s.flash=max(0,1-abs(t-1.02)*8)*.3;s.flashColor='255,60,40'},
- '25'(s,t,u){from(s,[[0,1.78,1.1],[0,1.15,-2.5],48],ease(u,0,1));s.people.invig.head=[.3,.05*sin(t*1.5)]},
+ '25'(s,t,u){const k=ease(u,.16,.86);from(s,[[1.5,1.85,11.2],[1.5,1.5,2.4],54],k);s.people.invig.head=[.3,.05*sin(t*1.5)];if(k<1){s.light={...s.light,env:.95,hemi:2.0,key:2.5};s.bg=0x74b4e2}},
  '26'(s,t,u){const k=drop(t,-.1,.45),c=ease(t,1.0,1.6);from(s,[[-.5,1.78,-.1],[-.33,.78,-1.45],44],ease(u,0,1));s.setDrop=.5*k;hit(s,t-.45,[-.33,.76,-1.5],.2,{dust:.6,sec:.6});s.sealCut=c;s.people.student.R=mix([-.2,.95,.3],[-.08,.8,.42],c);s.people.student.R=mix(s.people.student.R,[-.2,.95,.3],ease(k,0,1)*(1-c))},
  '27'(s,t,u){const k=ease(t,.3,1.0),p=s.people.student,f=s.people.friend;from(s,[[-.75,1.72,-3.3],[-.05,.95,-1.2],46],ease(u,0,1));p.head=[.15,.8*k];p.lean=.36+.1*k;f.L=mix([-.18,.79,.4],[.02,.78,.42],k);f.head=[.1,-.5*k]},
  '28'(s,t,u){from(s,[[0,2.9,-.7],[0,.75,-1.5],48],ease(u,0,1));s.tags[0][3]=(ease(t,.3,.5));s.tags[1][3]=(ease(t,.6,.8))},

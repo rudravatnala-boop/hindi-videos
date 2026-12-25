@@ -4,7 +4,7 @@ import {HDRLoader} from 'three/addons/loaders/HDRLoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {V,random,smoke,contact,motes,sparks,flow} from './effects.js';
 import {makePerson} from './person.js';
-import {std,add,wire,steel,chrome,dark,brass,black,red,cream,wood,ply,khaki,skin,hairM,sheet,miniSheet,phone,packet,clock,desk,chair,student,sign,qrPlane,lockers,cctv,lamp,books,folder,hand,canvasTex,drawChat,questionsFor} from './props.js';
+import {std,add,wire,steel,chrome,dark,brass,black,red,cream,wood,ply,khaki,skin,hairM,sheet,miniSheet,phone,packet,clock,desk,chair,student,sign,qrPlane,lockers,cctv,lamp,books,folder,hand,canvasTex,drawChat,questionsFor,palm,gate} from './props.js';
 const {sin,cos,PI,min,max}=Math;
 const clamp=x=>min(1,max(0,x));
 export async function makeWorld(renderer){
@@ -136,28 +136,87 @@ export async function makeWorld(renderer){
  const hall=G();
  box(hall,surf.wood(0xc2a984),0,-.05,-1.2,5.4,.1,7);box(hall,surf.plaster(0xe2d6ae),0,1.5,-4.7,5.4,3,.2);box(hall,surf.plaster(0xd8cba4),-2.7,1.5,-1.2,.2,3,7);box(hall,surf.plaster(0xd8cba4),2.7,1.5,-1.2,.2,3,7);box(hall,std(0xe8e2d2,.9),0,2.98,-1.2,5.4,.1,7);
  // Back wall with the door the packets came through, so close shots have a background.
- box(hall,surf.plaster(0xe2d6ae),0,1.5,2.28,5.4,3,.2);box(hall,surf.wood(0x8a6a4a),1.5,1.05,2.16,1.0,2.1,.06);box(hall,std(0xe8e2d2,.9),1.5,1.05,2.12,.86,1.96,.02);add(hall,new T.SphereGeometry(.03,12,8),brass,1.86,1.05,2.1);
- for(const x of [-1.6,-.3]){const w=pane((x,a,b)=>{const g=x.createLinearGradient(0,0,0,b);g.addColorStop(0,'#efe4c4');g.addColorStop(1,'#dcc08a');x.fillStyle=g;x.fillRect(0,0,a,b)});w.scale.set(.9,1.1,1);w.position.set(x,1.7,2.16);w.rotation.y=PI;hall.add(w);box(hall,surf.wood(0x5a3f2b),x,1.7,2.14,1.0,.06,.06);box(hall,surf.wood(0x5a3f2b),x,1.7,2.14,.06,1.2,.06)}box(hall,surf.wood(0x6b4a32),0,.5,-4.68,5.4,.9,.03);
+ // Back wall built around a real doorway, so the courtyard outside shows through it.
+ for(const [x,w] of [[-.85,3.7],[2.35,.7]])box(hall,surf.plaster(0xe2d6ae),x,1.5,2.28,w,3,.2);
+ box(hall,surf.plaster(0xe2d6ae),1.5,2.56,2.28,1.0,.88,.2);
+ for(const x of [1.0,2.0])box(hall,surf.wood(0x8a6a4a),x,1.05,2.28,.08,2.1,.24);
+ box(hall,surf.wood(0x8a6a4a),1.5,2.12,2.28,1.08,.08,.24);
+ const doorLeaf=new T.Group();hall.add(doorLeaf);doorLeaf.position.set(2.0,0,2.2);doorLeaf.rotation.y=1.85;
+ box(doorLeaf,surf.wood(0x8a6a4a),-.5,1.05,0,1.0,2.1,.06);box(doorLeaf,std(0xe8e2d2,.9),-.5,1.05,-.035,.86,1.96,.02);add(doorLeaf,new T.SphereGeometry(.03,12,8),brass,-.86,1.05,-.07);
+ const yardPane=(x,a,b)=>{const g=x.createLinearGradient(0,0,0,b);g.addColorStop(0,'#7fb8e0');g.addColorStop(.5,'#cfe6f2');g.addColorStop(.5,'#e8dcc0');g.addColorStop(.78,'#e8dcc0');g.addColorStop(.78,'#9c9282');x.fillStyle=g;x.fillRect(0,0,a,b);
+  x.fillStyle='#f2e6c8';x.fillRect(a*.06,b*.30,a*.34,b*.26);x.fillRect(a*.52,b*.34,a*.30,b*.22);
+  x.fillStyle='#8a7a5a';for(let i=0;i<3;i++){x.fillRect(a*.10+i*a*.10,b*.36,a*.05,b*.07);x.fillRect(a*.56+i*a*.08,b*.40,a*.04,b*.06)}
+  x.fillStyle='#4f8a44';for(let i=0;i<5;i++){x.beginPath();x.arc(a*(.12+i*.19),b*.56,b*.13,0,7);x.fill()}
+  x.fillStyle='#3f7a3a';for(let i=0;i<4;i++){x.beginPath();x.arc(a*(.2+i*.2),b*.62,b*.10,0,7);x.fill()}};
+ for(const x of [-1.6,-.3]){const w=pane(yardPane);w.scale.set(.9,1.1,1);w.position.set(x,1.7,2.16);w.rotation.y=PI;hall.add(w);box(hall,surf.wood(0x5a3f2b),x,1.7,2.14,1.0,.06,.06);box(hall,surf.wood(0x5a3f2b),x,1.7,2.14,.06,1.2,.06)}box(hall,surf.wood(0x6b4a32),0,.5,-4.68,5.4,.9,.03);
  {const c=document.createElement('canvas');c.width=1024;c.height=460;const x=c.getContext('2d');x.fillStyle='#22392f';x.fillRect(0,0,1024,460);const r=random(21);x.globalAlpha=.08;for(let i=0;i<500;i++){x.fillStyle='#fff';x.fillRect(r()*1024,r()*460,20+r()*80,2)}x.globalAlpha=1;x.fillStyle='#e9e9d8';x.font='bold 54px Poppins';x.fillText('CLASS X  ·  MATHEMATICS',60,90);x.font='34px Poppins';x.fillText('10:30 am  —  1:30 pm',60,160);x.fillText('Write your question paper code on the answer book.',60,230);x.font='30px Poppins';x.fillText('Mobile phones are not allowed in the hall.',60,300);x.font='bold 70px Poppins';x.fillText('a² + b² = c²',640,400);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;add(hall,new T.PlaneGeometry(2.6,1.17),std(0xffffff,.85,0,{map:t}),0,1.5,-4.58)}
  box(hall,surf.wood(0x8a6a4a),0,.9,-4.6,2.7,.05,.12);
  const clockHall=clock(.2);clockHall.position.set(0,2.5,-4.58);hall.add(clockHall);
- for(const z of [-3.4,-2.1,-.8]){const w=pane((x,a,b)=>{const g=x.createLinearGradient(0,0,0,b);g.addColorStop(0,'#efe4c4');g.addColorStop(1,'#dcc08a');x.fillStyle=g;x.fillRect(0,0,a,b)});w.scale.set(1.0,1.2,1);w.position.set(-2.68,1.6,z);w.rotation.y=PI/2;hall.add(w);for(const [y,h,dy] of [[2.24,.08,0],[.96,.08,0]])box(hall,surf.wood(0x5a3f2b),-2.66,y,z,.08,h,1.16);for(const dz of [-.56,.56])box(hall,surf.wood(0x5a3f2b),-2.66,1.6,z+dz,.08,1.3,.07);box(hall,surf.wood(0x5a3f2b),-2.66,1.6,z,.08,1.2,.04)}
+ for(const z of [-3.4,-2.1,-.8]){const w=pane(yardPane);w.scale.set(1.0,1.2,1);w.position.set(-2.68,1.6,z);w.rotation.y=PI/2;hall.add(w);for(const [y,h,dy] of [[2.24,.08,0],[.96,.08,0]])box(hall,surf.wood(0x5a3f2b),-2.66,y,z,.08,h,1.16);for(const dz of [-.56,.56])box(hall,surf.wood(0x5a3f2b),-2.66,1.6,z+dz,.08,1.3,.07);box(hall,surf.wood(0x5a3f2b),-2.66,1.6,z,.08,1.2,.04)}
  box(hall,surf.wood(0x5a3f2b),2.66,1.1,-3.6,.08,2.2,1.0);add(hall,new T.SphereGeometry(.03,12,8),brass,2.6,1.1,-3.2);
  for(const z of [-3.4,-1.2,1.0]){add(hall,new T.BoxGeometry(1.2,.04,.1),std(0xf4f4f0,.4),0,2.93,z);add(hall,new T.BoxGeometry(1.1,.05,.14),new T.MeshBasicMaterial({color:new T.Color(2.4,2.4,2.1)}),0,2.9,z)}
  for(const x of [-1.3,1.3]){add(hall,new T.CylinderGeometry(.02,.02,.4,10),std(0x8a8a8a,.4,.8),x,2.78,-1.2);add(hall,new T.CylinderGeometry(.1,.1,.06,20),std(0x8a8a8a,.4,.8),x,2.56,-1.2);for(let i=0;i<3;i++)add(hall,new T.BoxGeometry(.5,.01,.12),std(0xb9b39a,.5,.3),x+.3*cos(i*2.1),2.56,-1.2+.3*sin(i*2.1),0,-i*2.1)}
- const seats=G();hall.add(seats);const dummies=[];for(const [x,z] of [[-1.25,-1.6],[1.25,-1.6],[-1.25,-2.6],[1.25,-2.6]]){const d=desk();d.position.set(x,0,z);seats.add(d);const c=chair();c.position.set(x,0,z+.5);seats.add(c);const s=student([0x6b8fb3,0xa33a2a,0x3f7a4b,0xd3a232,0x5b4a8a,0x2d6f6a][dummies.length%6]);s.position.set(x,0,z+.5);seats.add(s);dummies.push(s)}
+ const seats=G();hall.add(seats);const dummies=[];for(const [x,z] of [[-1.25,-1.6],[1.25,-1.6],[-1.25,-2.6],[1.25,-2.6],[-1.25,-3.5],[1.25,-3.5]]){const d=desk();d.position.set(x,0,z);seats.add(d);const c=chair();c.position.set(x,0,z+.5);seats.add(c);
+  const s=student(0,{uniform:true,skin:[0xc98d63,0x8a5a34,0xb87a52,0xa06a44,0xd09a6a,0x9a6238][dummies.length%6]});s.position.set(x,0,z+.5);seats.add(s);dummies.push(s)}
+ {const c=document.createElement('canvas');c.width=520;c.height=360;const x=c.getContext('2d');x.fillStyle='#b98b52';x.fillRect(0,0,520,360);
+  x.strokeStyle='#7a4f22';x.lineWidth=14;x.strokeRect(7,7,506,346);
+  x.fillStyle='#fdfaf0';x.fillRect(28,26,150,110);x.fillRect(196,26,150,110);x.fillRect(364,26,128,110);
+  x.fillStyle='#fdfaf0';x.fillRect(28,156,214,176);x.fillRect(262,156,230,176);
+  x.fillStyle='#2b3a44';x.font='700 22px Poppins';x.fillText('EXAM HALL',44,64);x.fillText('RULES',44,92);
+  x.font='600 15px Poppins';x.fillText('10:00 reporting',44,120);x.fillText('No phones',210,64);x.fillText('Admit card',210,92);x.fillText('compulsory',210,118);x.fillText('SET A / B',378,64);x.fillText('do not open',378,92);
+  x.font='700 20px Poppins';x.fillText('SEATING PLAN',44,186);x.font='600 15px Poppins';['A1 - A12  Row 1','B1 - B12  Row 2','C1 - C12  Row 3'].forEach((t,i)=>x.fillText(t,44,214+i*30));
+  x.font='700 20px Poppins';x.fillText('WATER',278,186);x.font='600 15px Poppins';x.fillText('only outside',278,214);
+  const m=new T.CanvasTexture(c);m.colorSpace=T.SRGBColorSpace;add(hall,new T.PlaneGeometry(1.15,.8),std(0xffffff,.85,0,{map:m}),2.58,1.55,-.9,-PI/2)}
+ {const wc=new T.Group();wc.position.set(2.2,0,1.5);hall.add(wc);box(wc,std(0xdfe6e8,.6),0,.5,0,.34,.9,.34);box(wc,std(0x9fc4d8,.4),0,.96,0,.3,.1,.3);
+  add(wc,new T.CylinderGeometry(.05,.05,.12,12),std(0x9fc4d8,.3),0,1.06,0);box(wc,std(0x2a3a44,.6),.1,.62,.18,.05,.12,.06)}
  for(const x of [-.33,.33]){const d=desk();d.position.set(x,0,-1.6);seats.add(d);const c=chair();c.position.set(x,0,-1.1);seats.add(c)}
  const setA=sheet({w:.15,h:.212,set:'A'}),setB=sheet({w:.15,h:.212,set:'B'});setA.userData.draw({set:'A',questions:questionsFor('A')});setB.userData.draw({set:'B',questions:questionsFor('B')});seats.add(setA,setB);setA.rotation.x=setB.rotation.x=-PI/2;
  const setSeal=new T.Group();add(setSeal,new T.BoxGeometry(.16,.002,.03),red);add(setSeal,new T.PlaneGeometry(.1,.012),new T.MeshBasicMaterial({color:0xffffff}));seats.add(setSeal);
  for(const x of [-.78,.78]){const s=student(x<0?0x6b8fb3:0xa33a2a);s.position.set(x,0,-4.0);s.rotation.y=PI;seats.add(s)}
  const hallPacket=packet({w:.3,d:.22,h:.04});hall.add(hallPacket);
 
+ // ---------- Courtyard outside the hall door ----------
+ const yard=G();hall.add(yard);
+ box(yard,std(0x8b8375,.96),0,-.03,8.9,16,.06,13.2);
+ box(yard,std(0xa89c86,.96),1.5,.005,7.4,1.5,.02,10.2);
+ for(let z=3.4;z<12.4;z+=1.1)box(yard,std(0xa89d88,.96),1.5,.012,z,1.5,.012,.05);
+ for(const x of [-6.0,6.4])box(yard,std(0xc3ae86,.96),x,.45,8.9,.3,.9,13.2);
+ box(yard,std(0xc3ae86,.96),0,.55,15.2,16,1.1,.3);
+ for(const x of [-6.2,6.6])box(yard,std(0xb59c74,.96),x,.7,15.2,.5,1.4,.5);
+ {const c=document.createElement('canvas');c.width=512;c.height=512;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,'#5aa0dc');g.addColorStop(.55,'#a8d2ee');g.addColorStop(1,'#e8f2f6');x.fillStyle=g;x.fillRect(0,0,512,512);
+  const r=random(31);x.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<16;i++){const cx=r()*512,cy=40+r()*220,s=30+r()*46;
+   for(let j=0;j<5;j++){x.beginPath();x.ellipse(cx+(j-2)*s*.42,cy+(j%2)*s*.12,s*.42,s*.2,0,0,7);x.fill()}}
+  const m=new T.CanvasTexture(c);m.colorSpace=T.SRGBColorSpace;
+  add(yard,new T.PlaneGeometry(26,13),new T.MeshBasicMaterial({map:m}),0,6.0,16.4)}
+ {const c=document.createElement('canvas');c.width=1024;c.height=320;const x=c.getContext('2d');
+  x.fillStyle='#17544a';x.fillRect(0,0,1024,320);x.strokeStyle='#e6d5a4';x.lineWidth=10;x.strokeRect(14,14,996,292);
+  x.textAlign='center';x.fillStyle='#f6eed8';x.font='800 104px Baloo';x.fillText('परीक्षा केंद्र',512,136);
+  x.fillStyle='#ffd98a';x.font='700 50px Poppins';x.fillText('SARASWATI VIDYA MANDIR · CLASS X',512,208);
+  x.fillStyle='#bfe0d4';x.font='600 42px Poppins';x.fillText('EXAM CENTRE',512,266);
+  const m=new T.CanvasTexture(c);m.colorSpace=T.SRGBColorSpace;
+  add(yard,new T.PlaneGeometry(2.1,.66),new T.MeshBasicMaterial({map:m}),1.5,2.62,2.42)}
+ for(const x of [-1.6,-.3]){box(yard,std(0x2b3a44,.7),x,1.55,2.4,1.0,1.24,.05);for(const [dx,dy,w,h] of [[0,0,1.12,.08],[0,0,.08,1.32],[0,.62,1.12,.08],[0,-.62,1.12,.08]])box(yard,std(0xe6dcc4,.9),x+dx,1.55+dy,2.43,w,h,.05)}
+ const pl1=palm(3.4,7);pl1.position.set(-2.75,0,5.0);yard.add(pl1);
+ const pl2=palm(3.0,11);pl2.position.set(3.6,0,6.6);yard.add(pl2);
+ const pl3=palm(2.6,17);pl3.position.set(-4.2,0,9.4);yard.add(pl3);
+ const g=gate(3.1,1.95);g.position.set(1.5,0,12.4);yard.add(g);
+ for(const [x,z,ry,sk] of [[-1.55,5.2,.5,0xc98d63],[3.5,5.9,-2.7,0x8a5a34],[.35,6.9,2.9,0xb87a52],[-3.3,7.6,1.2,0xa06a44],[2.6,8.8,-1.9,0xd09a6a],[-.6,9.6,2.2,0xc98d63]]){const st=student(0,{uniform:true,skin:sk});st.position.set(x,0,z);st.rotation.y=ry;yard.add(st)}
+ for(const x of [-2.2,-.9,2.6])box(yard,std(0xd9d2c0,.95),x,3.16,2.3,1.1,.34,.34);
+ box(yard,std(0xcfd8dc,.85),-2.2,3.62,2.3,.9,.62,.9);add(yard,new T.CylinderGeometry(.06,.06,.5,10),std(0x9aa4a8,.6),-2.2,3.2,2.3);
+ {const cm=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.92,fog:false});
+  for(const [cx,cy,cz,s] of [[-2.4,4.9,7.5,1],[2.9,5.6,9.0,.8],[.4,4.5,11.2,.6]]){
+   for(let j=0;j<4;j++){const q=new T.Mesh(new T.SphereGeometry(.55,10,8),cm);q.scale.set(1.5*s,.5*s,.7*s);q.position.set(cx+(j-1.5)*.62*s,cy+(j%2)*.12*s,cz);yard.add(q)}}}
+ const flag=new T.Group();flag.position.set(-4.2,0,10.4);yard.add(flag);add(flag,new T.CylinderGeometry(.03,.05,4.6,10),std(0xd8d8d8,.5),0,2.3,0);
+ {const f=add(flag,new T.PlaneGeometry(.9,.55),new T.MeshStandardMaterial({color:0xe8792a,roughness:.85,side:T.DoubleSide}),.47,4.1,0);
+  const na=add(flag,new T.CircleGeometry(.09,16),new T.MeshBasicMaterial({color:0x1d3a8a}),.47,4.1,.002)}
+
  // ---------- Fan of sets ----------
  const fan=G();const fanSheets=['A','B','C'].map((st,i)=>{const s=sheet({set:st});s.userData.draw({set:st,questions:questionsFor(st)});fan.add(s);return s});fan.position.set(0,1.1,0);
  // Wall of floating sets in the hall shot is the same group.
 
  // ---------- People ----------
- const P={};const defs={student:{},friend:{cap:false,shirt:0x2f6fb3,pant:0x30343a},teacher:{cap:false,shirt:0x7c8b5a,pant:0x4a4038,hair:0x8a8378,glasses:true},teacher2:{cap:false,shirt:0x8a6a4a,pant:0x3a3a40,hair:0x2a211c},teacher3:{cap:false,shirt:0x5a6f8a,pant:0x3a3a40,hair:0x3a2a1a},mod:{cap:false,shirt:0x6b5b95,pant:0x3a3a40,hair:0x2a2a2a,glasses:true},worker:{cap:false,shirt:0x4d5f6e,pant:0x3b4550,hair:0x2a211c},principal:{cap:false,shirt:0x9a8a6a,pant:0x4a4a4a,hair:0x9a948c,glasses:true},invig:{cap:false,shirt:0x3b6e6a,pant:0x3a3a40,hair:0x3a2a1a}};
+ const P={};const defs={student:{},friend:{cap:false,shirt:0x2f6fb3,pant:0x30343a,skin:[1.05,.95,.85]},teacher:{cap:false,shirt:0x7c8b5a,pant:0x4a4038,hair:0x8a8378,glasses:true},teacher2:{cap:false,shirt:0x1f5555,saree:0x2f7a7a,pallu:0x3f8f8a,bun:true,hair:0x1d1613,skin:[1.02,.86,.72]},teacher3:{cap:false,shirt:0x7a1f1a,saree:0xa8382e,pallu:0xc04a3a,bun:true,hair:0x241a14,skin:[.95,.76,.6]},mod:{cap:false,shirt:0x6b5b95,pant:0x3a3a40,hair:0x2a2a2a,glasses:true},worker:{cap:false,shirt:0x4d5f6e,pant:0x3b4550,hair:0x2a211c},principal:{cap:false,shirt:0x2a4a28,saree:0x3d6b3a,pallu:0x5a8f52,bun:true,hair:0xb8b2a8,glasses:true,skin:[1.05,.92,.8]},invig:{cap:false,shirt:0x1d3557,saree:0x2a4a7a,pallu:0x3f6ba8,bun:true,hair:0x2a1a12,skin:[.98,.78,.62]}};
  for(const [k,o] of Object.entries(defs)){P[k]=await makePerson(o);scene.add(P[k])}
  const heroPhone=phone();scene.add(heroPhone);
  const glowLight=new T.PointLight(0xcfe2ff,0,1.3,2);scene.add(glowLight);
@@ -225,6 +284,7 @@ export async function makeWorld(renderer){
   // Hall.
   setA.visible=!!s.sets;setB.visible=!!s.sets;setA.position.set(-.33,.757+(s.setDrop??0),-1.5+ (s.setDrop??0)*.6);setB.position.set(.33,.757,-1.5);setSeal.visible=!!s.setSeal;setSeal.position.set(-.33,.762+(s.setDrop??0),-1.5);setSeal.scale.set(1-(s.sealCut??0),1,1);setSeal.position.x=-.33+(s.sealCut??0)*.08;
   hallPacket.visible=!!s.hallPacket;hallPacket.position.set(...(s.hallPacketAt??[0,.95,-3.62]));hallPacket.rotation.set(...(s.hallPacketRot??[0,0,0]));hallPacket.userData.seal.scale.x=1-(s.envelopeCut??0);
+  doorLeaf.rotation.y=s.door??1.85;
   fan.visible=on.has('fan');if(fan.visible){fanSheets.forEach((f,i)=>{const a=(i-1)*(.35+(s.fanK??0)*.35);f.position.set(sin(a)*.42*(s.fanK??0),0,(i-1)*.02);f.rotation.set(0,0,a*.9);f.rotation.y=(i-1)*.25*(s.fanK??0)})}
   // People poses.
   for(const [k,p] of Object.entries(s.people??{})){P[k].pose(p,time)}

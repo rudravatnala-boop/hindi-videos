@@ -54,6 +54,31 @@ export async function makePerson(o={}){
  {const n=(N+1)*(M+1);shawl.geometry.setAttribute('color',new T.BufferAttribute(new Float32Array(n*3).fill(1),3))}shawl.castShadow=shawl.receiveShadow=true;shawl.frustumCulled=false;root.add(shawl);
  const scarf=new T.Mesh(new T.TorusGeometry(.082,.034,14,60),new T.MeshStandardMaterial({color:0x7d2a1d,roughness:.97}));scarf.rotation.x=PI/2-.12;scarf.castShadow=true;root.add(scarf);
  const shade=contact(.95,.7,.7);root.add(shade);
+ // Saree: a flared skirt hanging from the hips and a pallu across the left shoulder.
+ if(o.saree){
+  const pts=[[.15,0],[.165,-.16],[.19,-.34],[.23,-.54],[.27,-.74],[.3,-.9],[.31,-.97]].map(q=>new T.Vector2(...q));
+  const skirtGeo=new T.LatheGeometry(pts,64),skp=skirtGeo.attributes.position;
+  for(let i=0;i<skp.count;i++){const x=skp.getX(i),z=skp.getZ(i),a=Math.atan2(z,x),r=Math.hypot(x,z),k=1+.05*Math.sin(a*14)*Math.min(1,-skp.getY(i)/.3);
+   skp.setXYZ(i,Math.cos(a)*r*k,skp.getY(i),Math.sin(a)*r*k)}
+  skirtGeo.computeVertexNormals();
+  const skirt=new T.Mesh(skirtGeo,new T.MeshStandardMaterial({color:o.saree,roughness:.94,side:T.DoubleSide}));
+  skirt.castShadow=skirt.receiveShadow=true;skirt.frustumCulled=false;skirt.position.set(0,pos(b.Hips).y,0);
+  root.add(skirt);root.updateMatrixWorld(true);b.Hips.attach(skirt);
+  const hem=new T.Mesh(new T.TorusGeometry(.305,.014,6,48),new T.MeshStandardMaterial({color:o.hem??0xd8a63c,roughness:.6,metalness:.35}));
+  hem.rotation.x=PI/2;hem.position.y=-.965;skirt.add(hem);
+  const pg=new T.PlaneGeometry(.34,.92,6,12),pp=pg.attributes.position;
+  for(let i=0;i<pp.count;i++){const u=pp.getX(i)/.34,v=pp.getY(i)/.92;pp.setZ(i,.05*sin(u*PI)-.06*(1-Math.abs(u*2-1)))}
+  pg.computeVertexNormals();
+  const pallu=new T.Mesh(pg,new T.MeshStandardMaterial({color:o.pallu??o.saree,roughness:.95,side:T.DoubleSide}));
+  pallu.castShadow=true;pallu.frustumCulled=false;
+  const sp=pos(b.Spine1);pallu.position.set(.075,sp.y+.09,.055);pallu.rotation.set(.06,-.42,-.16);
+  root.add(pallu);root.updateMatrixWorld(true);b.Spine1.attach(pallu);
+ }
+ // A knot of hair at the back of the head for the women.
+ if(o.bun){
+  const k=new T.Mesh(new T.SphereGeometry(.055,14,12),new T.MeshStandardMaterial({color:o.hair??0x1d1613,roughness:.85}));
+  k.scale.set(1,.9,.8);k.castShadow=true;k.position.set(0,eye.y+.01,eye.z-.105);root.add(k);root.updateMatrixWorld(true);b.Head.attach(k);
+ }
  const local=v=>v.clone().applyQuaternion(root.quaternion);
  function limb(side,arm,goal,hint){
   const [A,B,C]=arm?['Arm','ForeArm','Hand']:['UpLeg','Leg','Foot'],a=b[side+A],m=b[side+B],h=b[side+C];

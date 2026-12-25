@@ -106,8 +106,8 @@ export function clock(r=.14){
 export function desk(){const g=new T.Group();add(g,new RoundedBoxGeometry(.62,.025,.44,2,.006),ply,0,.74);for(const [a,b] of [[-.28,-.19],[.28,-.19],[-.28,.19],[.28,.19]])add(g,new T.BoxGeometry(.025,.73,.025),steel,a,.365,b);add(g,new T.BoxGeometry(.56,.03,.02),steel,0,.62,.19);g.add(contact(.9,.7,.6));return g}
 export function chair(){const g=new T.Group();add(g,new RoundedBoxGeometry(.4,.035,.4,2,.008),ply,0,.45);add(g,new RoundedBoxGeometry(.4,.42,.03,2,.008),ply,0,.69,.185,-.12);for(const [a,b] of [[-.17,-.17],[.17,-.17],[-.17,.17],[.17,.17]])add(g,new T.BoxGeometry(.022,.45,.022),steel,a,.225,b);return g}
 // A student seen from behind: shirt, hair and hands are all that shows in the hall.
-export function student(color=0x6b8fb3){
- const g=new T.Group(),shirt=std(color,.85),trouser=std(0x2d3238,.9),sk=skin;
+export function student(color=0x6b8fb3,u={}){
+ const g=new T.Group(),shirt=std(u.uniform?0xe9e5d6:color,.85),trouser=std(u.uniform?0x2b3450:0x2d3238,.9),sk=std(u.skin??0xc98d63,.7);
  const torso=add(g,new RoundedBoxGeometry(.36,.46,.2,2,.06),shirt,0,.76,.02,-.22);
  add(g,new T.CylinderGeometry(.045,.05,.08,12),sk,0,1.0,.0);
  const head=add(g,new T.SphereGeometry(.105,20,16),sk,0,1.11,-.03,-.2);
@@ -116,9 +116,9 @@ export function student(color=0x6b8fb3){
   add(g,new RoundedBoxGeometry(.15,.13,.36,2,.04),trouser,s*.1,.5,.2)}
  return g
 }
-export function sign(text,{w=.5,h=.16,bg='#b5281c',fg='#fff',size=54,sub}={}){
+export function sign(text,{w=.5,h=.16,bg='#b5281c',fg='#fff',size=54,sub,fam}={}){
  const g=new T.Group(),{c,x,t}=canvasTex(Math.round(w*1024),Math.round(h*1024));x.fillStyle=bg;x.fillRect(0,0,c.width,c.height);x.strokeStyle='#fff';x.lineWidth=6;x.strokeRect(8,8,c.width-16,c.height-16);
- x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';const lines=text.split('|');const s=fit(x,lines[0],c.width-40,size,'Poppins',800);lines.forEach((l,i)=>x.fillText(l,c.width/2,c.height/2+(i-(lines.length-1)/2)*s*1.15-(sub?s*.2:0)));if(sub){x.font='600 '+Math.round(s*.4)+'px Poppins';x.fillText(sub,c.width/2,c.height-s*.45)}
+ x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';const lines=text.split('|');const s=fit(x,lines[0],c.width-40,size,fam??(DEV.test(lines[0])?'Baloo':'Poppins'),800);lines.forEach((l,i)=>x.fillText(l,c.width/2,c.height/2+(i-(lines.length-1)/2)*s*1.15-(sub?s*.2:0)));if(sub){x.font='600 '+Math.round(s*.4)+'px '+(fam??(DEV.test(lines[0])?'Baloo':'Poppins'));x.fillText(sub,c.width/2,c.height-s*.45)}
  add(g,new T.BoxGeometry(w,h,.012),std(0x3a3a3a,.6));const f=add(g,new T.PlaneGeometry(w,h),std(0xffffff,.6,0,{map:t}));f.position.z=.007;return g
 }
 export function qrPlane(w=.05){const {c,x,t}=canvasTex(128,128);x.fillStyle='#fff';x.fillRect(0,0,128,128);x.fillStyle='#111';const r=random(9);for(let i=0;i<15;i++)for(let j=0;j<15;j++)if(r()<.48)x.fillRect(4+i*8,4+j*8,8,8);for(const [a,b] of [[4,4],[92,4],[4,92]]){x.fillStyle='#111';x.fillRect(a,b,32,32);x.fillStyle='#fff';x.fillRect(a+8,b+8,16,16);x.fillStyle='#111';x.fillRect(a+12,b+12,8,8)}
@@ -129,3 +129,22 @@ export function lamp(){const g=new T.Group();add(g,new T.CylinderGeometry(.09,.1
 export function books(n=5,seed=3){const g=new T.Group(),r=random(seed),cols=[0x2d5b8a,0xa33a2a,0x3f7a4b,0xd3a232,0x5b4a8a,0x2d6f6a];for(let i=0;i<n;i++){const w=.2+r()*.03,h=.03+r()*.012,d=.27+r()*.02,b=add(g,new T.BoxGeometry(w,h,d),std(cols[i%cols.length],.8),(r()-.5)*.02,i*.038+h/2,(r()-.5)*.02,0,(r()-.5)*.3);add(g,new T.BoxGeometry(w*.9,h*.6,.002),cream,0,0,d/2+.001).position.set(b.position.x,b.position.y,b.position.z+d/2+.001).applyAxisAngle(V(0,1,0),b.rotation.y)}return g}
 export function folder(color){const g=new T.Group();add(g,new T.BoxGeometry(.24,.013,.31),std(color,.8),0,.007,0);add(g,new T.BoxGeometry(.1,.015,.028),std(color,.8),-.065,.008,-.152);const l=sign('SET',{w:.11,h:.05,bg:'#fff',fg:'#222',size:80});l.rotation.x=-PI/2;l.position.set(0,.016,.03);g.userData.label=l;return g}
 export function hand(color=0x2a2a2e){const g=new T.Group();add(g,new RoundedBoxGeometry(.085,.028,.1,2,.012),std(color,.8));for(let i=0;i<4;i++)add(g,new T.CylinderGeometry(.009,.008,.07,8),std(color,.8),-.03+i*.02,.004,-.08,PI/2,0,0);add(g,new T.CylinderGeometry(.01,.009,.06,8),std(color,.8),.05,-.002,.0,0,0,1.1);add(g,new T.CylinderGeometry(.032,.03,.3,10),std(color,.9),0,-.01,.2,PI/2,0,0);return g}
+
+// A palm tree: a tapered trunk and a crown of drooping fronds.
+export function palm(h=3.1,seed=4){const g=new T.Group(),rnd=random(seed);
+ add(g,new T.CylinderGeometry(.09,.17,h,10),std(0x9a7448,.92),0,h/2,0);
+ for(let i=0;i<4;i++)add(g,new T.CylinderGeometry(.12,.13,.05,10),std(0x8a6440,.9),0,.35+i*.42,0);
+ const leaf=new T.MeshStandardMaterial({color:0x2f8a3a,roughness:.9,side:T.DoubleSide});
+ for(let i=0;i<10;i++){const a=i/10*PI*2+rnd()*.3,r=.52+rnd()*.14;
+  const f=new T.Mesh(new T.SphereGeometry(.5,8,6),leaf);f.scale.set(1.45,.1,.4);
+  f.position.set(cos(a)*r,h+.06,sin(a)*r);f.rotation.set(0,-a,.3+rnd()*.2);f.castShadow=true;g.add(f)}
+ const nut=new T.Mesh(new T.SphereGeometry(.09,10,8),std(0x6a4a22,.8));nut.position.set(0,h-.02,0);g.add(nut);
+ return g}
+
+// An iron gate between two brick pillars.
+export function gate(w=2.6,h=1.9){const g=new T.Group();
+ for(const s of [-1,1]){add(g,new T.BoxGeometry(.24,h+.5,.24),std(0xb0703c,.9),s*w/2,(h+.5)/2,0);
+  add(g,new T.BoxGeometry(.3,.1,.3),std(0xd8b070,.85),s*w/2,h+.55,0)}
+ for(let i=-3;i<=3;i++){const x=i*(w-.3)/6;add(g,new T.BoxGeometry(.035,h,.035),std(0x2a3a4a,.6,.5),x,h/2,0)}
+ add(g,new T.BoxGeometry(w,.05,.05),std(0x2a3a4a,.6,.5),0,h*.62,0);add(g,new T.BoxGeometry(w,.05,.05),std(0x2a3a4a,.6,.5),0,h*.22,0);
+ return g}
