@@ -82,7 +82,7 @@ export async function makeWorld(renderer){
  folders.forEach((f,i)=>f.userData.setText('SET '+('ABC'[i])));
  // Two more desks with teachers for the wide shot.
  const rowDesks=G();studyRoom.add(rowDesks);for(const x of [-.78,.78]){const d=desk();d.scale.set(1.35,1,1.15);d.position.set(x,0,-.56);rowDesks.add(d);const l=lamp();l.position.set(x-.42,.755,-.74);l.scale.setScalar(.8);rowDesks.add(l);const s=sheet({set:x<0?'B':'C'});s.position.set(x+.04,.757,-.53);s.rotation.x=-PI/2;s.rotation.z=.1;rowDesks.add(s);const f=folder(x<0?0x2d5b8a:0x3f7a4b);f.position.set(x+.36,.757,-.72);f.rotation.set(0,.4,0);setLabel(f,'SET '+(x<0?'B':'C'));rowDesks.add(f)}
- const chair0=chair();chair0.position.set(0,0,-.62);studyRoom.add(chair0);
+ const chair0=chair();chair0.position.set(0,0,-.62);chair0.rotation.y=PI;studyRoom.add(chair0);
 
  // ---------- Printing press ----------
  const press=G();
@@ -100,7 +100,7 @@ export async function makeWorld(renderer){
  // Packing table: tape, seal strips and a finished packet.
  const pack=G();press.add(pack);pack.position.set(1.6,0,.9);box(pack,surf.wood(0xb59a78),0,.75,0,1.0,.05,.7);for(const x of [-.42,.42])for(const z of [-.27,.27])box(pack,surf.wood(0x7b4c2c),x,.37,z,.06,.74,.06);
  for(let i=0;i<10;i++)add(pack,new T.PlaneGeometry(.21,.297),std(0xe9e2d0,.95),-.2,.776+i*.0015,.05,0,0,0).rotation.x=-PI/2;
- add(pack,new T.CylinderGeometry(.045,.045,.04,20),std(0xd8c89c,.4,.1,{transparent:true,opacity:.7}),.1,.8,-.2,PI/2);
+ const tape=add(pack,new T.TorusGeometry(.042,.014,10,26),std(0xd8c89c,.35,.1,{transparent:true,opacity:.85}),.12,.8,-.22);tape.rotation.x=PI/2;add(pack,new T.CylinderGeometry(.02,.02,.05,14),std(0xb08a5c,.8),.12,.8,-.22);
  const packPacket=packet();packPacket.position.set(.2,.8,.1);packPacket.rotation.y=-.4;pack.add(packPacket);packPacket.visible=false;
  const doorSign=sign('AUTHORIZED|PERSONNEL ONLY',{w:.7,h:.36,bg:'#b5281c',size:70});doorSign.position.set(-1.9,2.0,-2.49);press.add(doorSign);
  for(const x of [-2.35,-1.45])box(press,surf.wood(0x4a3a2a),x,1.05,-2.55,.08,2.1,.1);box(press,surf.wood(0x4a3a2a),-1.9,2.12,-2.55,1.0,.08,.1);
@@ -194,7 +194,7 @@ export async function makeWorld(renderer){
   const PENDIR=V(.16,.78,.6).normalize(),holdPen=(o,at)=>{o.position.set(...at).addScaledVector(PENDIR,.082);o.quaternion.setFromUnitVectors(V(0,1,0),PENDIR)};
   pen.visible=!!s.pen;if(s.pen)holdPen(pen,s.pen);redpen.visible=!!s.redpen;if(s.redpen)holdPen(redpen,s.redpen)
   // Folders for the random pick.
-  const pk=s.pick??{pick:0,away:0};folders.forEach((f,i)=>{f.position.set(-.3+i*.3+pk.away*(i===1?0:(i<1?-.9:.9)),.757+pk.pick*(i===1?.3:0),.05+pk.away*(i===1?0:.25));f.rotation.x=-pk.pick*(i===1?1.0:0)});
+  const pk=s.pick??{pick:0,away:0};folders.forEach((f,i)=>{f.position.set(-.3+i*.3+pk.away*(i===1?0:(i<1?-.9:.9)),.757+pk.pick*(i===1?.22:0),.05+pk.away*(i===1?0:.25));f.rotation.x=-pk.pick*(i===1?1.0:0)});
   clockBed.userData.set(s.clockBed??12*60+5);clockHall.userData.set(s.clockHall??10*60+10);
   // Press.
   const pr=s.press??{roll:0,sheets:0,stack:0};rollers.forEach((r,i)=>r.rotation.x=pr.roll*(i?-1:1)*3);beltSheets.forEach((m,i)=>{const u=((i/6+pr.sheets)%1);m.position.z=-.4+u*2.2;m.visible=u<.98});stack.forEach((m,i)=>m.visible=i<pr.stack*14);

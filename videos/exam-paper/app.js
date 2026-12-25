@@ -38,7 +38,7 @@ function badge(x,y,w){const h=w*516/780;c.save();c.beginPath();c.roundRect(x,y,w
 function draw(i,local,clean=false){
  const time=shots[i].start+local,s=animate(shots[i],local);world.apply(s,time);const [eye,look,fov]=s.cam;camera.position.set(...eye.map((v,k)=>look[k]+(v-look[k])*(s.back??1)));camera.fov=fov;if(s.shake){camera.position.x+=s.shake*Math.sin(time*83);camera.position.y+=s.shake*Math.sin(time*97)}camera.lookAt(...look);camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
  // Keep the subject above the caption band.
- camera.setViewOffset(W,H,0,70,W,H);composer.render();c.setTransform(R,0,0,R,0,0);c.imageSmoothingQuality='high';c.drawImage(renderer.domElement,0,0,W,H);
+ camera.setViewOffset(W,H,0,42,W,H);composer.render();c.setTransform(R,0,0,R,0,0);c.imageSmoothingQuality='high';c.drawImage(renderer.domElement,0,0,W,H);
  if(s.pulse||s.flash){c.fillStyle=s.pulse?`rgba(255,40,10,${.16*s.pulse})`:`rgba(${s.flashColor??'255,240,205'},${s.flash})`;c.fillRect(0,0,W,H)}
  if(!clean)overlay(s,local);return s
 }
@@ -47,5 +47,5 @@ let playing=false,start=0;const bar=$('bar');bar.max=total-1;
 const seek=n=>{const s=show(+n);bar.value=n;$('info').value=`Shot ${s.id}  ${(n/FPS).toFixed(1)} s`;$('voice').textContent=s.voice};
 const tick=()=>{if(!playing)return;const n=Math.floor((performance.now()-start)*FPS/1000);if(n>=total){playing=false;return}seek(n);requestAnimationFrame(tick)};
 bar.oninput=()=>{playing=false;seek(bar.value)};$('play').onclick=()=>{playing=!playing;start=performance.now()-bar.value*1000/FPS;tick()};
-window.board={shots,duration,total,FPS,frame:n=>{show(n);return canvas.toDataURL('image/jpeg',.95).split(',')[1]}};
+window.__world=world;window.board={shots,duration,total,FPS,frame:n=>{show(n);return canvas.toDataURL('image/jpeg',.95).split(',')[1]}};
 if(!query.has('capture'))seek(0);
