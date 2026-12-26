@@ -12,3 +12,5 @@ node_modules/
 *.blend2
 .DS_Store
 Thumbs.db
+
+videos/*/storyboard/
